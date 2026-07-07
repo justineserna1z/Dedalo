@@ -62,8 +62,13 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
    datos del framework es `fw/`, la docs del repo vive arriba) — workaround
    documentado: `FW_DATA_DIR=<data> fw graph-render --root <repo>`. Resolver
    root canónico del framework = decisión pendiente de Justin.
-6. **`fw icaro`** — advisor local con personalidad caveman adaptada, `think:false`
-   obligatorio. Spec: `SPEC_MASCOT.md`.
+6. ✅ **COMPLETADA 2026-07-07** (commit a80f748, Cursor + fix del orquestador;
+   verificada en vivo: cita la lección SSE con contexto inyectado, eval_count
+   4-24 (think:false llegando), [revisar en T2] correcto en dominio crítico,
+   no-boost confirmado contra la DB (peso intacto tras consulta — HYBRIS H5
+   protegida). Review registrada: flags booleanos consumían el positional
+   siguiente (`icaro --json "pregunta"` fallaba) — corregido con BOOLEAN_FLAGS
+   y separador `--` en parseArgs. Muestra H4 iniciada (5/7).
 7. **`fw prod-unlock`** — doble confirmación para producción. Spec: `SPEC_SECURITY.md` §4.
 8. **Captura automática de tokens/costo** desde transcripts de Claude Code.
    Spec: `SPEC_DATA_LAYER.md` §6.

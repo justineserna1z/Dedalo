@@ -66,7 +66,13 @@ evaluar el ratio cuando n≥10 intervenciones.
 **Método:** los usos de `fw icaro` se registran (`modelo:"icaro-e2b"`); muestrear
 20 y calificarlos.
 **Estado:** benchmark inicial 2026-07-07 (4 casos: 3 ✅, 1 ❌ extracción
-multi-campo — excluida del alcance por diseño). Falta la muestra en uso real.
+multi-campo — excluida del alcance por diseño). Muestra en uso real (n=3,
+2026-07-07, con personalidad caveman activa): pregunta SSE → ✅ citó la
+constraint textual; "float o entero para dinero" → ✅ "Entero." con
+[revisar en T2] correcto; clasificación mecanica/estandar/critica →
+❌ respondió "Renombramiento." en vez de la etiqueta (el system prompt
+caveman puede estar comprimiendo de más la instrucción de formato).
+Parcial: 5/7 aciertos. Seguir muestreando hasta n=20.
 
 ---
 

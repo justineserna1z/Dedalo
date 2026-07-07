@@ -15,13 +15,19 @@ import { onboard, onboardVerify } from './lib/onboard.mjs';
 import { graphRender } from './lib/graph.mjs';
 import { icaro } from './lib/icaro.mjs';
 
+// Flags booleanos: NUNCA consumen el token siguiente como valor.
+// Sin esta lista, `icaro --json "pregunta"` se tragaba la pregunta
+// (CLI orden-dependiente = footgun para agentes; contrato §5).
+const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost']);
+
 function parseArgs(argv) {
   const flags = {}; const pos = [];
   for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--') { pos.push(...argv.slice(i + 1)); break; }
     if (argv[i].startsWith('--')) {
       const key = argv[i].slice(2);
       const next = argv[i + 1];
-      if (next !== undefined && !String(next).startsWith('--')) {
+      if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !String(next).startsWith('--')) {
         flags[key] = next;
         i++;
       } else {
