@@ -125,7 +125,17 @@ export function openDb(params) {
     CREATE TABLE IF NOT EXISTS interventions (
       id INTEGER PRIMARY KEY, ts TEXT, f_score REAL, modo TEXT, accion TEXT, f_after REAL, util INTEGER);
   `);
+  migrateTasksSchema(db);
   return db;
+}
+
+/** Migración idempotente: columnas de costo en tasks (SPEC_DATA_LAYER §6). */
+export function migrateTasksSchema(db) {
+  const cols = new Set(db.prepare('PRAGMA table_info(tasks)').all().map((r) => r.name));
+  if (!cols.has('tokens_in')) db.exec('ALTER TABLE tasks ADD COLUMN tokens_in INTEGER');
+  if (!cols.has('tokens_out')) db.exec('ALTER TABLE tasks ADD COLUMN tokens_out INTEGER');
+  if (!cols.has('costo_usd')) db.exec('ALTER TABLE tasks ADD COLUMN costo_usd REAL');
+  if (!cols.has('costo_estimado')) db.exec('ALTER TABLE tasks ADD COLUMN costo_estimado INTEGER DEFAULT 0');
 }
 
 export const now = () => new Date().toISOString();

@@ -9,6 +9,7 @@ export const LESSON_COLUMNS = ['id', 'ts', 'kind', 'text', 'source', 'floor', 'w
 export const TASK_COLUMNS = [
   'id', 'ts', 'task', 'tipo', 'clase', 'tier_score', 'ejecutor', 'modelo',
   'resultado', 'intentos', 'dur_min', 'est_min', 'archivos',
+  'tokens_in', 'tokens_out', 'costo_usd', 'costo_estimado',
 ];
 
 export function getExportDir(root, params) {

@@ -135,7 +135,7 @@ async function main() {
         break;
       }
       case 'task-close': {
-        emit(taskClose(db, flags), flags);
+        emit(taskClose(db, root, params, flags), flags);
         break;
       }
       case 'review-add': {

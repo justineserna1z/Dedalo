@@ -112,9 +112,9 @@ export async function callOllamaChat(ollamaUrl, payload, timeoutMs, { fetchFn = 
   };
 }
 
-function recordTelemetry(db, model, durMs) {
+function recordTelemetry(db, root, params, model, durMs) {
   const variant = modelVariantTag(model);
-  taskClose(db, {
+  taskClose(db, root, params, {
     task: 'icaro-query',
     tipo: 'advisor',
     clase: 'mecanica',
@@ -187,7 +187,7 @@ export async function icaro(root, db, params, { question, noLessons = false }, d
   }
 
   const answer = formatAnswer(chatResult.content, params, reviewT2);
-  recordTelemetry(db, model, chatResult.dur_ms);
+  recordTelemetry(db, root, params, model, chatResult.dur_ms);
 
   return {
     exitCode: 0,

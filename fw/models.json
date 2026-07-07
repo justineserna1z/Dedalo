@@ -7,6 +7,17 @@
     "T2": "medio — tareas estándar",
     "T3": "frontera — crítico, diseño, decisiones arquitectónicas"
   },
+  "prices_per_M_usd": {
+    "_comment": "Precios por millón de tokens (USD). null = desconocido, nunca inventar.",
+    "claude-fable-5": { "in": null, "out": null },
+    "claude-sonnet-5": { "in": null, "out": null },
+    "claude-haiku-4-5": { "in": null, "out": null },
+    "glm-5.2": { "in": 1.40, "out": 4.40 },
+    "codex-default": { "in": null, "out": null },
+    "codex-high": { "in": null, "out": null },
+    "gemma4:auto": { "in": null, "out": null },
+    "cursor-agent": { "in": null, "out": null }
+  },
   "providers": {
     "anthropic": {
       "auth": "claude-code-session",
