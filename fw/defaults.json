@@ -63,5 +63,14 @@
   "graph": {
     "force_iterations": 80,
     "map_max_age_days": 7
+  },
+  "prod": {
+    "default_ttl_minutes": 30
+  },
+  "cost": {
+    "estimate_enabled": false
+  },
+  "sleep": {
+    "decay_tau_days": 30
   }
 }

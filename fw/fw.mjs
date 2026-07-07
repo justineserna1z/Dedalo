@@ -14,6 +14,7 @@ import { exportCmd, rebuildCmd } from './lib/export.mjs';
 import { onboard, onboardVerify } from './lib/onboard.mjs';
 import { graphRender } from './lib/graph.mjs';
 import { icaro } from './lib/icaro.mjs';
+import { prodUnlock, prodStatus, prodLock } from './lib/prod.mjs';
 
 // Flags booleanos: NUNCA consumen el token siguiente como valor.
 // Sin esta lista, `icaro --json "pregunta"` se tragaba la pregunta
@@ -70,6 +71,9 @@ uso:
                                    ceremonia de onboarding (SPEC_ONBOARDING.md)
   fw graph-render [--open]         mapa HTML autocontenido (SPEC_MEMORY_GRAPH.md)
   fw icaro [--json] [--no-lessons] "pregunta al advisor local"
+  fw prod-unlock --reason "motivo" [--ttl 30m]   ventana temporal de acceso a producción
+  fw prod-status                                 estado de la ventana prod
+  fw prod-lock                                   cierra la ventana antes del TTL
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -194,6 +198,18 @@ async function main() {
           noLessons: Boolean(flags['no-lessons']),
         });
         emit(result, flags);
+        break;
+      }
+      case 'prod-unlock': {
+        emit(prodUnlock(root, params, flags), flags);
+        break;
+      }
+      case 'prod-status': {
+        emit(prodStatus(root, flags), flags);
+        break;
+      }
+      case 'prod-lock': {
+        emit(prodLock(root, flags), flags);
         break;
       }
       default: {
