@@ -21,18 +21,83 @@
 5. Perfiles de entorno y `prod-unlock` (`SPEC_SECURITY.md`) — sin esto, el piloto
    en Engram correría con el `.mcp.json` de siempre, que no distingue dev de prod.
 
-## Fase B — Piloto (1 proyecto, 1–2 semanas)
+## Fase B — Validación cruzada (Engram, acotada a 1-2 días, NO el piloto extendido)
 
-Candidato recomendado: **Sistemas/Engram** (ya tiene el flujo, los codex-prompts y el
-INCIDENT_LOG — la migración es mínima y el contraste con la telemetría será visible).
+> Decisión de Justin 2026-07-07: separar "¿el mecanismo funciona de verdad en
+> un proyecto ajeno y en 3 editores distintos?" (esto — rápido, checklist
+> binario) de "¿el uso sostenido genera valor medible?" (el piloto extendido,
+> que se movió a Fase B2 y ocurre en NexoContable mientras Justin trabaja ahí
+> por necesidad real, no como ejercicio artificial en Engram).
 
-1. `init-project.ps1` (no sobreescribe lo existente).
-2. Reemplazar las skills locales por las del framework (unificar las 3 copias del flujo).
-3. Empezar a registrar telemetría en cada tarea delegada.
-4. Aplicar la regulación manual (checklist F, backpressure) del SPEC_REGULATION.
+### Qué SÍ está en alcance de esta validación
 
-**Criterio de éxito del piloto:** 2 semanas de telemetría + al menos 1 intervención de
-regulación que haya evitado un problema real (documentarla en el INCIDENT_LOG del framework).
+- Instalar Dédalo en Engram (`fw onboard`) y confirmar que el flujo real
+  (Fase 0 de `flow`: `lessons-search` antes de tocar código; Etapa 7:
+  `task-close` al cerrar) se siente natural en 3-5 tareas reales pequeñas.
+- Confirmar la promesa central de portabilidad (`SPEC_PORTABILITY.md`): el
+  MISMO repo, la MISMA `fw.db`, usado desde **Claude Code, Cursor y opencode**
+  en sesiones separadas — que una lección guardada en un editor aparezca en
+  `lessons-search` del siguiente.
+- Encontrar fricciones de "primer uso en proyecto ajeno" que Dédalo-sobre-sí-mismo
+  no pudo revelar (ej.: ¿cómo se invoca `fw` desde fuera de `Dedalo/`? ¿el
+  `.cursor/rules/framework.mdc` generado por `sync-agents.ps1` realmente
+  cambia el comportamiento de Cursor? ¿opencode respeta `AGENTS.md`?).
+
+### Qué NO está en alcance (se pospone a Fase B2, explícitamente)
+
+- **NO** se exige `tier-report` con evidencia (necesita n≥10 por grupo — no
+  se junta en 1-2 días). Un resultado "sin evidencia suficiente" es éxito
+  aquí, no falla.
+- **NO** se registra `fw sleep` en Task Scheduler todavía.
+- **NO** se usa `prod-unlock` en enojo (Engram no tiene ese riesgo activo hoy).
+- **NO** se hace rollout a más proyectos hasta que esta validación cierre.
+- **NO** se mide H1/H3 de HYBRIS con rigor estadístico — solo se anota si
+  algo llamativo pasa (una lección evitó un error real, o no).
+
+### Las 3 sesiones (una por editor, cada una ~30-60 min, mismo repo Engram)
+
+1. **Claude Code**: `fw onboard --telemetry local-only` desde la raíz de
+   Engram. 2-3 tareas reales pequeñas con el flujo completo (`lessons-search`
+   → spec corto → ejecutar → `task-close`). Termina guardando 1 lección nueva
+   real de Engram con `fw lesson-add`.
+2. **Cursor**: abrir el mismo repo. Verificar que `.cursor/rules/framework.mdc`
+   existe y Cursor lo está leyendo (pedirle que cite una regla del CLAUDE.md
+   sin que se la repitas). Correr `fw lessons-search` con la MISMA pregunta de
+   antes → debe devolver la lección que guardó Claude Code en la sesión 1.
+   1-2 tareas reales con `task-close`.
+3. **opencode**: mismo repo, mismo chequeo de `AGENTS.md`. Confirmar que ve
+   las lecciones de las 2 sesiones anteriores. 1 tarea real.
+
+### Criterios de aprobación (checklist binario, se marca el mismo día)
+
+- [ ] `fw onboard` completó sin errores fatales en los 3 editores (exit 0 o 2, nunca 3).
+- [ ] Una lección guardada en un editor apareció en `lessons-search` desde otro.
+- [ ] Al menos 5 tareas reales cerradas con `fw task-close` (no de juguete).
+- [ ] `fw status` al final muestra las 3 sesiones sin corrupción de datos
+      (`integrity_check` limpio).
+- [ ] Al menos 1 fricción de "editor distinto" documentada (grande o
+      pequeña — un README no la revela hasta que se usa de verdad).
+- [ ] Veredicto explícito: ¿el mecanismo cruza editores como prometía la
+      Capa 1 de portabilidad, o hay que ajustar `sync-agents.ps1`?
+
+**Si los 6 puntos se cumplen → pasar a Fase B2 sin más ceremonia.**
+**Si algo falla → arreglar ese punto puntual antes de escalar, no todo el diseño.**
+
+## Fase B2 — Piloto extendido (NexoContable, orgánico, sin fecha de corte)
+
+En vez de un piloto artificial en Engram de 2 semanas: `fw onboard` en
+`Nexo/nexocontable` (ambos DECISIONS_LOG/INCIDENT_LOG nacen limpios ahí
+también — confirmado, no existen aún) y usarlo en el trabajo real que Justin
+ya va a hacer para madurar ese proyecto. La telemetría se acumula sola.
+
+- **H1** (lecciones reducen rechazos) y **H3** (F/tier-report da señal útil)
+  se evalúan cuando `fw.db` de NexoContable acumule ≥10 tareas por grupo —
+  sin fecha objetivo, ocurre al ritmo real del trabajo.
+- Cuando `fw tier-report` deje de decir "sin evidencia" por primera vez en un
+  proyecto real: es el primer dato genuino sobre si la escalera de
+  delegación ahorra algo de verdad. Documentarlo en `HYBRIS.md`.
+- Criterio de éxito, sin fecha: al menos 1 intervención (lección o sugerencia
+  de tier-report) que Justin confirme como útil en retrospectiva.
 
 ## Fase C — Rollout
 
