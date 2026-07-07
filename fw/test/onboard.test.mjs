@@ -34,6 +34,17 @@ function stubDeps(overrides = {}) {
     runInit: async () => '  + docs/DECISIONS_LOG.md\n  + .framework/',
     promptTelemetry: () => Promise.reject(new Error('no debería preguntar')),
     openDb: (params) => openDb(params),
+    graphRender: async (root) => ({
+      exitCode: 0,
+      human: `Mapa generado: ${join(root, 'docs', '.framework', 'mapa-test.html')}`,
+      json: {
+        path: join(root, 'docs', '.framework', 'mapa-test.html'),
+        nodes: { codigo: 0, decisiones: 0, incidentes: 0, lecciones: 0 },
+        edges: 0,
+        degraded: true,
+        coldStart: true,
+      },
+    }),
     ...overrides,
   };
 }
@@ -154,7 +165,7 @@ test('onboard escenario B: --telemetry evita prompt interactivo', async () => {
       }),
     });
     assert.equal(prompted, false);
-    assert.equal(result.exitCode, 2, 'mapa stub degrada a warn');
+    assert.equal(result.exitCode, 0);
     assert.equal(result.json.scenario, 'B');
     assert.equal(result.json.telemetry_sharing, 'local-only');
     const telem = result.json.steps.find((s) => s.name === 'telemetria');

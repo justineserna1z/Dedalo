@@ -12,6 +12,7 @@ import { migrate } from './lib/migrate.mjs';
 import { doctor } from './lib/doctor.mjs';
 import { exportCmd, rebuildCmd } from './lib/export.mjs';
 import { onboard, onboardVerify } from './lib/onboard.mjs';
+import { graphRender } from './lib/graph.mjs';
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -60,6 +61,7 @@ uso:
   fw rebuild [--force]             reconstruye fw.db desde docs/export/
   fw onboard [--verify] [--telemetry off|local-only|aggregate]
                                    ceremonia de onboarding (SPEC_ONBOARDING.md)
+  fw graph-render [--open]         mapa HTML autocontenido (SPEC_MEMORY_GRAPH.md)
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -169,6 +171,13 @@ async function main() {
             jsonMode: Boolean(flags.json),
           }), flags);
         }
+        break;
+      }
+      case 'graph-render': {
+        emit(await graphRender(root, params, {
+          open: Boolean(flags.open),
+          jsonMode: Boolean(flags.json),
+        }), flags);
         break;
       }
       default: {

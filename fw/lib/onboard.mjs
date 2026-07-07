@@ -9,6 +9,7 @@ import { FW_ROOT, readConfig, writeConfig, openDb, loadParams } from './db.mjs';
 import { doctor } from './doctor.mjs';
 import { gpuDetect } from './gpu.mjs';
 import { getExportDir, rebuildFromExport } from './export.mjs';
+import { graphRender } from './graph.mjs';
 
 const execFileP = promisify(execFile);
 
@@ -187,9 +188,6 @@ function formatClosingC(root, gpuDetail) {
   return lines.join('\n');
 }
 
-function formatMapStub() {
-  return 'Mapa del proyecto: disponible cuando exista fw graph-render (tarea 5)';
-}
 
 function formatSummary(steps, project) {
   const total = steps.length;
@@ -356,10 +354,30 @@ export async function onboard(root, params, options = {}) {
   if (telemetryNote) humanLines.push(telemetryNote);
   humanLines.push('');
 
-  // 6. Mapa (stub)
-  const mapMsg = formatMapStub();
-  steps.push({ name: 'mapa', status: 'warn', detail: 'pendiente tarea 5' });
-  humanLines.push(mapMsg);
+  // 6. Mapa
+  if (scenario !== 'C') {
+    humanLines.push('Generando el mapa del proyecto...');
+    try {
+      const mapResult = await (deps.graphRender ?? graphRender)(root, params, {
+        open: !jsonMode,
+        jsonMode,
+      });
+      steps.push({
+        name: 'mapa',
+        status: 'ok',
+        detail: mapResult.json.path,
+      });
+      humanLines.push(`  → ${mapResult.json.path}${!jsonMode ? ' generado' : ''}`);
+      if (mapResult.json.degraded) {
+        humanLines.push('  (mapa parcial — sin nodos de código MCP)');
+      }
+    } catch (err) {
+      steps.push({ name: 'mapa', status: 'warn', detail: err.message });
+      humanLines.push(`  ⚠ mapa no generado: ${err.message}`);
+    }
+  } else {
+    steps.push({ name: 'mapa', status: 'skip', detail: 'escenario C — sin mapa nuevo' });
+  }
   humanLines.push('');
 
   // 7. Cierre según escenario
