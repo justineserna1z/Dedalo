@@ -8,6 +8,7 @@ import { loadParams, openDb } from './lib/db.mjs';
 import { lessonAdd, lessonsSearch, embedPending } from './lib/lessons.mjs';
 import { configCmd, taskStart, taskClose, reviewAdd, status } from './lib/telemetry.mjs';
 import { gpuDetect } from './lib/gpu.mjs';
+import { migrate } from './lib/migrate.mjs';
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -40,6 +41,7 @@ uso:
   fw task-close --task T1.2 --tipo feature --clase critica --modelo sonnet --resultado aprobado --dur 38 --est 45 [--archivos "a.ts,b.ts"]
   fw review-add --task 3 --severidad critica --categoria tenant-leak "detalle"
   fw status
+  fw migrate                       mueve fw.db legacy de .framework/ a %LOCALAPPDATA%\\fw\\<slug>
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -114,6 +116,10 @@ async function main() {
       }
       case 'status': {
         emit(status(db), flags);
+        break;
+      }
+      case 'migrate': {
+        emit(migrate(root), flags);
         break;
       }
       default: {

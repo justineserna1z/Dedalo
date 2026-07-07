@@ -1,8 +1,10 @@
 // fw/lib/db.mjs — apertura de DB, schema, resolución de ruta, loadParams().
-// Spec: docs/SPEC_CLI_CONTRACT.md §1-2, docs/DECISIONS_LOG.md [DATA-03][ARCH-03]
+// Spec: docs/SPEC_CLI_CONTRACT.md §1-2, docs/SPEC_DATA_LAYER.md §1, docs/DECISIONS_LOG.md [DATA-03][ARCH-03]
+import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { homedir } from 'node:os';
+import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LIB_DIR = dirname(fileURLToPath(import.meta.url));
@@ -20,6 +22,10 @@ function deepMerge(base, override) {
 
 export function getConfigPath(root = process.cwd()) {
   return join(root, '.framework', 'config.json');
+}
+
+export function getLegacyDbPath(root = process.cwd()) {
+  return join(root, '.framework', 'fw.db');
 }
 
 export function readConfig(root = process.cwd()) {
@@ -41,6 +47,41 @@ export function writeConfig(root, cfg) {
   writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
 }
 
+/** path.resolve + minúsculas + separadores unificados (/) */
+export function normalizeRootPath(root) {
+  return resolve(root).replace(/\\/g, '/').toLowerCase();
+}
+
+/** slug = <nombre-carpeta-root>-<hash8> donde hash8 = sha256(ruta normalizada)[0:8] */
+export function computeProjectSlug(root) {
+  const normalized = normalizeRootPath(root);
+  const folderName = basename(normalized) || 'root';
+  const hash8 = createHash('sha256').update(normalized).digest('hex').slice(0, 8);
+  return `${folderName}-${hash8}`;
+}
+
+export function getDefaultDataDir(root) {
+  const localAppData = process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local');
+  return join(localAppData, 'fw', computeProjectSlug(root));
+}
+
+/**
+ * Resolución de ruta de datos: FW_DATA_DIR → config.json data_dir → %LOCALAPPDATA%\fw\<slug>.
+ * Caso 3 (default): persiste data_dir en config.json si persistDefault es true.
+ */
+export function resolveDataDir(root = process.cwd(), { persistDefault = false } = {}) {
+  if (process.env.FW_DATA_DIR) return process.env.FW_DATA_DIR;
+
+  const cfg = readConfig(root);
+  if (cfg.data_dir) return cfg.data_dir;
+
+  const defaultDir = getDefaultDataDir(root);
+  if (persistDefault) {
+    writeConfig(root, { ...cfg, data_dir: defaultDir });
+  }
+  return defaultDir;
+}
+
 // loadParams(root): defaults.json (framework) <- overrides de .framework/config.json
 // <- env vars puntuales (FW_OLLAMA_URL, FW_EMBED_MODEL, FW_EMBED_DIMS, FW_DATA_DIR).
 // Spec: docs/SPEC_CLI_CONTRACT.md §2
@@ -53,7 +94,7 @@ export function loadParams(root = process.cwd()) {
   if (process.env.FW_EMBED_MODEL) params = deepMerge(params, { embed: { model: process.env.FW_EMBED_MODEL } });
   if (process.env.FW_EMBED_DIMS) params = deepMerge(params, { embed: { dims: Number(process.env.FW_EMBED_DIMS) } });
 
-  params.dataDir = process.env.FW_DATA_DIR ?? join(root, '.framework');
+  params.dataDir = resolveDataDir(root, { persistDefault: true });
   return params;
 }
 
