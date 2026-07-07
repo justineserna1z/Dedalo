@@ -13,6 +13,25 @@
 
 ## Hipótesis abiertas (v1 — definidas 2026-07-07, sin datos aún)
 
+### H5 — El boost por uso infla scores con búsquedas de verificación (n=4, señal real)
+
+**Observación que la origina:** la misma query de verificación ("streaming de
+chat" → constraint SSE/Coolify) ha devuelto scores crecientes en cada gate:
+0.629 → 0.738 → 0.768 → 0.856. La causa es conocida: `lessons-search` aplica
+`use_boost` (+0.05) a todo resultado devuelto, y las búsquedas de verificación
+post-tarea cuentan como "uso" aunque nadie consumió la lección para trabajar.
+**Por qué importa:** con suficientes verificaciones, las lecciones-canario
+dominarán el ranking por peso acumulado artificial, desplazando lecciones
+relevantes de menor historial — el retrieval se degrada precisamente por medirlo.
+**Predicción falsable:** si se distingue búsqueda de trabajo vs verificación
+(flag `--no-boost` en los gates), los scores de canario se estabilizan y el
+top-K para queries nuevas no pierde diversidad.
+**Método propuesto:** agregar `--no-boost` a `lessons-search` (cambio de
+parámetro → requiere esta entrada como evidencia inicial + decisión en
+DECISIONS_LOG cuando n≥10 casos); mientras tanto, registrar el score de la
+query canaria en cada gate para acumular la serie.
+**Estado:** ABIERTA, n=4. No se cambia nada aún — [PROCESS-03] exige ≥10 casos.
+
 ### H1 — Las lecciones inyectadas en Fase 0 reducen la tasa de rechazo
 
 **Predicción falsable:** las tareas cuyo prompt incluyó resultados de

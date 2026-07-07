@@ -38,10 +38,11 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
    `fw/lib/` (db, embed, lessons, telemetry, gpu), `loadParams()` con merge
    defaults→overrides→env, handlers que devuelven `{exitCode, human, json}`.
    Spec: `docs/SPEC_CLI_CONTRACT.md`.
-1. **Migración de DBs fuera de OneDrive** — `fw.mjs` hoy escribe `.framework/fw.db`
-   dentro del repo (= dentro de OneDrive, riesgo de corrupción SQLite). Debe
-   resolver `FW_DATA_DIR` → `config.json` → `%LOCALAPPDATA%\fw\<slug>`.
-   Spec: `docs/SPEC_DATA_LAYER.md` §1.
+1. ✅ **COMPLETADA 2026-07-07** (commit f8493b5, ejecutor: Cursor; verificada
+   independientemente: 26/26 tests, DB real migrada a
+   `%LOCALAPPDATA%\fw\fw-e5133689\fw.db` con integrity_check ok, canario
+   presente, legacy eliminada, migrate idempotente). Resolución:
+   `FW_DATA_DIR` → `config.json data_dir` → `%LOCALAPPDATA%\fw\<slug>`.
 2. **`fw doctor`** — preflight con degradación explícita. Spec: `SPEC_ONBOARDING.md` §0.
 3. **`fw export` / `fw rebuild`** — JSONL sin embeddings versionado en git ↔
    reconstrucción local. Spec: `SPEC_DATA_LAYER.md` §5.
