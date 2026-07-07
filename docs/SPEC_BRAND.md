@@ -105,9 +105,22 @@ in pose 3. Consistent character across poses, sticker-style, white background.
    arquitectura; Ícaro debuta cuando exista `fw icaro`).
 3. **Mapa de onboarding (`fw graph-render`):** Ícaro en la esquina con el estado
    actual del proyecto — su primera aparición funcional, no cosmética.
-4. **Los 3 estados como assets SVG** en `assets/icaro/` cuando se generen —
-   inline-ables en el HTML autocontenido del mapa (decisión [ARCH-02] aplica:
-   sin CDN, todo embebido).
+4. **Los 3 estados como assets SVG** en `assets/icaro/` — inline-ables en el
+   HTML autocontenido del mapa (decisión [ARCH-02] aplica: sin CDN, todo embebido).
+
+## 7. Assets v1 (generados con Nano Banana, 2026-07-07)
+
+| Asset | Archivo | Verificación |
+|---|---|---|
+| Logo laberinto-D + wordmark | `assets/logo/dedalo-logo.svg` (9.5 KB) | Paleta OK: azul `#15354F`, tilde ámbar `#E09D3B`, marfil |
+| Hoja de personaje Ícaro, 3 poses | `assets/icaro/icaro-poses.svg` (156 KB, 2816×1536) | Auditoría de color OK: rojo-sol `#CD4B25` presente solo en ~12/340 trazos (pose 3 únicamente), resto = paleta spec |
+
+**Deuda de diseño anotada (no bloquea uso):** ambos SVG son vectorizaciones
+trazadas de imágenes generadas — funcionan como fuente v1, pero el logo ideal es
+un redibujo geométrico a mano (grid 7×7, un solo `<path>`, ~1 KB) para favicon
+perfecto a 16px. Ícaro: recortar las 3 poses en SVGs individuales
+(`icaro-flowing.svg`, `icaro-active.svg`, `icaro-critical.svg`) cuando
+`fw graph-render` los necesite. Ambas son tareas mecánicas delegables.
 
 ## Anti-metas
 
