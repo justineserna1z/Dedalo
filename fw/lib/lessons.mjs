@@ -24,7 +24,7 @@ export async function lessonAdd(db, params, { text, kind, source }) {
   };
 }
 
-export async function lessonsSearch(db, params, { query, k }) {
+export async function lessonsSearch(db, params, { query, k, noBoost = false }) {
   const topK = k ?? params.lessons.search_top_k;
   const q = await embed(query, params);
   let results;
@@ -44,7 +44,7 @@ export async function lessonsSearch(db, params, { query, k }) {
     results = db.prepare(`SELECT id,kind,text FROM lessons WHERE text LIKE ? LIMIT ?`).all(like, topK)
       .map((r) => ({ ...r, score: null }));
   }
-  if (results.length) {
+  if (results.length && !noBoost) {
     const ids = results.map((r) => r.id);
     db.prepare(`UPDATE lessons SET last_used=?, weight=MIN(weight+${params.lessons.use_boost},${params.lessons.weight_max}) WHERE id IN (${ids.join(',')})`).run(now());
   }

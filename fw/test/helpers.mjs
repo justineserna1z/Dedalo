@@ -10,7 +10,11 @@ export function makeTmpRoot() {
 }
 
 export function cleanupRoot(root) {
-  rmSync(root, { recursive: true, force: true });
+  try {
+    rmSync(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  } catch (err) {
+    if (err.code !== 'EPERM' && err.code !== 'EBUSY') throw err;
+  }
 }
 
 // params con dataDir forzado a un tmpdir propio (no depende de FW_DATA_DIR global)

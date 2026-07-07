@@ -22,7 +22,10 @@
   "icaro": {
     "think": false,
     "prefix_borrador": "[borrador]",
-    "max_output_tokens": 200
+    "max_output_tokens": 200,
+    "timeout_ms": 30000,
+    "lessons_top_k": 5,
+    "prefix_revisar_t2": "[revisar en T2]"
   },
   "regulation": {
     "f_active_threshold": 2,

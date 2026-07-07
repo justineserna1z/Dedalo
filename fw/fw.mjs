@@ -13,6 +13,7 @@ import { doctor } from './lib/doctor.mjs';
 import { exportCmd, rebuildCmd } from './lib/export.mjs';
 import { onboard, onboardVerify } from './lib/onboard.mjs';
 import { graphRender } from './lib/graph.mjs';
+import { icaro } from './lib/icaro.mjs';
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -62,6 +63,7 @@ uso:
   fw onboard [--verify] [--telemetry off|local-only|aggregate]
                                    ceremonia de onboarding (SPEC_ONBOARDING.md)
   fw graph-render [--open]         mapa HTML autocontenido (SPEC_MEMORY_GRAPH.md)
+  fw icaro [--json] [--no-lessons] "pregunta al advisor local"
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -88,7 +90,7 @@ async function main() {
     return;
   }
 
-  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status', 'export']);
+  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status', 'export', 'icaro']);
   let db = null;
   try {
     if (dbCommands.has(cmd)) db = openDb(params);
@@ -178,6 +180,14 @@ async function main() {
           open: Boolean(flags.open),
           jsonMode: Boolean(flags.json),
         }), flags);
+        break;
+      }
+      case 'icaro': {
+        const result = await icaro(root, db, params, {
+          question: pos.join(' '),
+          noLessons: Boolean(flags['no-lessons']),
+        });
+        emit(result, flags);
         break;
       }
       default: {
