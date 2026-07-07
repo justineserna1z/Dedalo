@@ -178,11 +178,13 @@ function formatClosingB(root) {
   ].join('\n');
 }
 
-function formatClosingC(root, gpuDetail) {
+function formatClosingC(root) {
+  // No repetir el detalle de GPU aquí: el paso 3 (Calibración) ya lo
+  // imprimió en este mismo run — bug real encontrado en la sesión 1 de
+  // validación cruzada (Engram, 2026-07-07): salía duplicado.
   const project = basename(resolve(root));
   const lines = [
     `Bienvenido de vuelta a ${project}.`,
-    gpuDetail,
     'Sin mapa nuevo (corre `fw graph-render` cuando exista para uno actualizado).',
   ];
   return lines.join('\n');
@@ -391,7 +393,7 @@ export async function onboard(root, params, options = {}) {
       closing = formatClosingB(root);
       humanLines.push(closing);
     } else if (scenario === 'C') {
-      closing = formatClosingC(root, gpu.human.split('\n').slice(1).join('\n'));
+      closing = formatClosingC(root);
       humanLines.push(closing);
     }
   } finally {

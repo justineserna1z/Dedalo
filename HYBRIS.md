@@ -11,6 +11,40 @@
 
 ---
 
+## Sesión 1 de validación cruzada (Engram, Claude Code) — 2026-07-07
+
+Primera vez que Dédalo se instala en un proyecto AJENO a sí mismo
+(`ADOPTION.md` Fase B). Hallazgo real, no de Dédalo-sobre-sí-mismo:
+
+**Bug encontrado y corregido:** `formatClosingC` en `fw/lib/onboard.mjs`
+re-imprimía el detalle completo de GPU (ya mostrado en el paso 3) dentro del
+mensaje de cierre de escenario C — salida duplicada real en la primera
+corrida (`Presupuesto/Elegido/Guardado` dos veces). Causa raíz:
+`detectScenario` retorna C con solo comprobar que `git config user.email`
+coincide con autores de commits previos — condición que será CASI SIEMPRE
+verdadera en los repos de Justin (es el único autor), incluso en la primera
+instalación de Dédalo. El diseño de escenario C era correcto (spec: "Justin,
+máquina nueva, proyecto conocido" no exige que Dédalo ya estuviera instalado)
+pero la duplicación de la salida no era intencional. Fix: `formatClosingC`
+ya no repite el detalle de GPU. 100/100 tests siguen verdes tras el fix.
+
+**Validación positiva:** el flujo completo corrió sobre datos 100% reales de
+Engram — 2 verificaciones de reglas DO-NOT-REVERT (regla 7 soft-cancel,
+regla 1 cache JWT) con archivos reales, ambas confirmaron el comportamiento
+correcto. Una lección nueva guardada con `fw lesson-add` se recuperó después
+con `lessons-search` sobre una pregunta reformulada (score 0.485) — el
+retrieval semántico funciona con datos de un proyecto ajeno, no solo con los
+sembrados a mano en la DB de Dédalo.
+
+**No tocado, por diseño:** Engram tenía ~50 archivos sin commitear (refactor
+de multi-tenancy en curso, incluye borrado de `tenant.guard.ts`/
+`tenant.middleware.ts`). Confirmado con Justin que es trabajo activo suyo —
+las 2 tareas de verificación se eligieron deliberadamente sobre archivos
+LIMPIOS (fuera del diff) para no juzgar ni interferir con ese refactor a
+medias.
+
+---
+
 ## Hipótesis abiertas (v1 — definidas 2026-07-07, sin datos aún)
 
 ### H5 — El boost por uso infla scores con búsquedas de verificación (n=4, señal real)
