@@ -20,14 +20,21 @@ Sigue el flujo de 7 etapas: **explorar → decidir → especificar → ejecutar 
 commit/push → verificar → documentar** (skill `flow`).
 
 - No proponer soluciones sin leer el código involucrado.
+- **Al empezar cualquier tarea no trivial, correr `node Dedalo/fw/fw.mjs
+  lessons-search "<descripción + archivos>"` (o `fw lessons-search` si está en el
+  PATH) e incluir las lecciones relevantes en el plan** — esto es automático, no
+  esperar a que el usuario lo pida.
 - Sin spec aprobado en `docs/specs/` no se implementa (tareas no triviales).
 - Las decisiones CERRADAS de `docs/DECISIONS_LOG.md` son vinculantes: ante conflicto,
   reportar y detenerse.
 - Todo prompt delegado sigue `docs/codex-prompts/` (plantilla del framework) y se archiva.
 - **Gate pre-commit:** typecheck en verde + greps de confirmación + prueba de
   comportamiento + tests del área.
-- Al cerrar cada tarea delegada, registrar la línea de telemetría en
-  `.framework/telemetry.jsonl` (formato en `Dedalo/regulation/SPEC_REGULATION.md`).
+- **Al cerrar cada tarea, correr `fw task-close --task ID --tipo ... --clase ...
+  --modelo ... --resultado ... --dur N --est N`** (Etapa 7 del flujo). Si hubo
+  rechazo de review: `fw review-add`. Si se aprendió algo transferible:
+  `fw lesson-add --kind incident|pattern "..."`. Estos comandos los ejecuta el
+  agente, no el usuario — no preguntar, simplemente correrlos al terminar.
 
 ## Escalera de delegación
 

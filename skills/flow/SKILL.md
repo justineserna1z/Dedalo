@@ -17,8 +17,12 @@ Engram, NexoContable y Aiva.
 ## 1. EXPLORAR
 
 Leer el código relevante antes de proponer nada: controller/service/componente,
-estado actual, gaps. Consultar memoria (`mem_search`, claude-mem) y el
-DECISIONS_LOG del proyecto. **No proponer soluciones sin haber leído el código.**
+estado actual, gaps. Consultar memoria en este orden: **`fw lessons-search
+"<descripción + archivos>"`** (lecciones estructuradas del framework — constraints
+primero, obligatorio, sin esperar a que el usuario lo pida), luego `mem_search` de
+Engram y `claude-mem` si el MCP está disponible (memoria de sesión/observaciones).
+El DECISIONS_LOG del proyecto se lee siempre, con o sin MCP. **No proponer
+soluciones sin haber leído el código.**
 Los documentos describen intención; el repo describe realidad — si difieren, la
 realidad manda y se reporta.
 
@@ -54,8 +58,11 @@ confirmación (existe lo nuevo, no existe lo viejo) + **prueba de comportamiento
 
 ## 7. DOCUMENTAR
 
-- Registrar telemetría de la tarea en `.framework/telemetry.jsonl`.
+- **`fw task-close --task ID --tipo ... --clase ... --modelo ... --resultado ...
+  --dur N --est N`** — siempre, sin que el usuario lo pida.
+- Rechazo de review → `fw review-add --task ID --categoria ... "detalle"`.
+- Lección transferible → `fw lesson-add --kind incident|pattern|constraint "..."`.
 - Decisión nueva → entrada en DECISIONS_LOG.
 - Incidente/bug grave → INCIDENT_LOG; si la lección es arquitectónica, promover
   regla DO NOT REVERT al CLAUDE.md.
-- Guardar en memoria (`mem_save`) lo no derivable del código.
+- Guardar en memoria de sesión (`mem_save` de Engram) lo no derivable del código.
