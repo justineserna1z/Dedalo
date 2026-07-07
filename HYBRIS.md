@@ -43,6 +43,51 @@ las 2 tareas de verificación se eligieron deliberadamente sobre archivos
 LIMPIOS (fuera del diff) para no juzgar ni interferir con ese refactor a
 medias.
 
+## Sesión 2 de validación cruzada (Engram, Cursor) — 2026-07-07
+
+Segunda pata del checklist de `ADOPTION.md` Fase B (Cursor lee `framework.mdc`
+y encuentra la lección de sesión 1). Resultado con un hallazgo de proceso
+real, no de código:
+
+**Hallazgo (mío, no de Cursor):** en la sesión 1 nunca hice el paso que
+`init-project.ps1` señala explícitamente cuando `CLAUDE.md` ya existe
+("fusionar a mano las secciones del framework") — Engram ya tenía su propio
+CLAUDE.md de 720 líneas, así que `init-project.ps1` correctamente NO lo
+sobrescribió, pero yo tampoco hice la fusión manual después. Consecuencia:
+`.cursor/rules/framework.mdc` se generó fielmente desde el CLAUDE.md de
+Engram — pero ese CLAUDE.md nunca tuvo la Escalera de delegación ni las
+instrucciones de `fw lessons-search`/`task-close`. Cursor, al preguntársele
+por su rol frente al ejecutor delegado, **no pudo citarlo desde la regla
+cargada** — en vez de inventar una respuesta, exploró activamente
+`Dedalo/ARCHITECTURE.md` y `Dedalo/templates/CLAUDE.base.md` para responder
+correctamente. Buen comportamiento del agente (no alucinó), pero expone un
+gap de diseño real: **`fw onboard` reporta "6/6 pasos completos" sin verificar
+ni recordar que la fusión manual quedó pendiente** cuando CLAUDE.md ya
+existía. Candidato para v1.1: que el paso de instalación distinga
+"instalado desde cero" de "CLAUDE.md preexistente, fusión pendiente" y lo
+refleje en el resumen final, no solo en un mensaje de línea que se pierde
+en el scroll.
+
+**Remediación aplicada:** fusioné a mano las secciones de Dédalo (Flujo de
+7 etapas, comandos `fw`, Escalera de delegación) en el CLAUDE.md real de
+Engram, agregando además una regla explícita: en este repo, clase crítica
+incluye cualquier cambio a `tenant.guard.ts`/`tenant.middleware.ts`/
+aislamiento de organización — directamente relevante al refactor de
+multi-tenancy en curso. Re-corrí `sync-agents.ps1`; verificado que la
+escalera y ambos comandos `fw` ahora aparecen en `framework.mdc`, BOM
+ausente, tildes intactas. **No commiteado en Engram** (repo con ~50 archivos
+de trabajo activo de Justin — el cambio queda junto a los suyos para que
+lo revise en su propio diff cuando decida commitear).
+
+**Validación positiva confirmada independientemente:** `lessons-search`
+desde Cursor (modelo `composer-2.5-fast`) encontró la misma lección de
+sesión 1 (score 0.510 en Cursor, 0.534 al re-verificar yo mismo — sube por
+el mismo efecto de H5, ahora con más evidencia acumulada). Las 2
+verificaciones de reglas DO-NOT-REVERT (JWT cache, interceptor 401) las
+comprobé línea por línea contra el código real — ambas exactas. `fw.db`
+acumula telemetría de 2 modelos distintos (`fable-5`, `composer-2.5-fast`)
+sin conflicto ni corrupción.
+
 ## Puente a sesión 2 (Cursor) — bug de BOM encontrado y corregido
 
 Al preparar sesión 2, `sync-agents.ps1` sobre el CLAUDE.md real de Engram
