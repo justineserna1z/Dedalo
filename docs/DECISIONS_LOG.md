@@ -1,0 +1,110 @@
+# DECISIONS LOG — Dédalo
+
+> El framework se gobierna a sí mismo. Cada decisión CERRADA es vinculante para
+> cualquier agente que trabaje en este repo (Cursor, Codex, Claude Code, humano).
+> Append-only; reabrir exige entrada REVISADO autorizada solo por Justin.
+> Áreas: `ARCH` | `DATA` | `PROCESS` | `INFRA`
+
+---
+
+### [PROCESS-03] Cambios de parámetros solo con evidencia (SPRT simplificado)
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** PROCESS
+
+**Contexto:** Los umbrales de regulación y scoring son fáciles de "ajustar por intuición", lo que degrada la credibilidad del sistema.
+
+**Decisión:** Ningún valor de `fw/defaults.json` ni umbral de las specs se cambia sin ≥10 casos de telemetría que lo soporten, registrados como entrada en este log.
+
+**Implicaciones:**
+- `fw tier-report` y `HYBRIS.md` son los mecanismos para acumular esa evidencia.
+- Un agente que crea que un umbral está mal lo anota en HYBRIS como hipótesis, no lo cambia.
+
+---
+
+### [DATA-03] Umbrales y parámetros personalizables: defaults.json + overrides por proyecto
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** DATA
+
+**Contexto:** Los umbrales (floor de constraints 0.45, corte de búsqueda 0.15, presupuesto GPU 0.75, dedup 0.88, boost de uso +0.05…) estaban hardcodeados en `fw.mjs`, lo que impedía personalizar sin tocar código y contradecía la meta de framework personalizable.
+
+**Decisión:** Todos los parámetros numéricos y de comportamiento viven en `fw/defaults.json` (versionado, documentado inline). Cada proyecto puede sobreescribir cualquier clave en `.framework/config.json` bajo `"overrides": {}`. Resolución: override del proyecto → default del framework. Nunca valores mágicos en el código.
+
+**Implicaciones:**
+- `fw.mjs` carga defaults+overrides al inicio (función `loadParams()`).
+- Cambiar un default del framework = entrada aquí ([PROCESS-03] aplica).
+- Cambiar un override de proyecto es libre — es la vía de personalización.
+
+---
+
+### [DATA-02] fw.db es el único almacén de telemetría; JSONL solo como export
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** DATA
+
+**Contexto:** Las primeras specs mencionaban `.framework/telemetry.jsonl` como registro y a la vez `fw task-close` escribía en `fw.db` — dos fuentes contradictorias que un ejecutor delegado no podría resolver.
+
+**Decisión:** El almacén único es `fw.db` (tabla `tasks`). El JSONL existe solo como formato de export versionado en git (`fw export`) y de reconstrucción (`fw rebuild`). Nunca se escribe a mano.
+
+**Implicaciones:**
+- `init-project.ps1` ya no crea `telemetry.jsonl`.
+- Toda spec que mencione telemetría referencia `fw task-close` / `fw.db`.
+
+---
+
+### [ARCH-03] fw.mjs modular: dispatcher + lib/ por dominio
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** `fw.mjs` es un solo archivo (~300 líneas). Con los 9 comandos pendientes (doctor, onboard, migrate, icaro, graph-render, mcp-client, export/rebuild, sleep, tier-report) superaría las 1500 líneas — inmantenible y propenso a conflictos entre agentes trabajando en paralelo.
+
+**Decisión:** `fw.mjs` queda como dispatcher delgado (parseo de args + switch que importa). La lógica vive en `fw/lib/<dominio>.mjs`: `db.mjs` (apertura, schema, resolución de ruta), `embed.mjs`, `lessons.mjs`, `telemetry.mjs`, `gpu.mjs`, `doctor.mjs`, `onboard.mjs`, `icaro.mjs`, `mcp-client.mjs`, `graph.mjs`. Cada módulo exporta funciones puras testeables.
+
+**Implicaciones:**
+- La primera tarea de implementación delegada incluye esta refactorización.
+- Un comando nuevo = un módulo nuevo + un case en el dispatcher; no se toca lo demás.
+
+---
+
+### [ARCH-02] Cero dependencias en fw/ — solo Node stdlib
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** La portabilidad entre editores y máquinas es una promesa central; cada dependencia npm es una superficie de fallo y de instalación.
+
+**Decisión:** `fw/` usa exclusivamente Node stdlib: `node:sqlite`, `fetch`, `node:child_process`, `node:crypto`, `node:fs`, `node:path`, `node:test`. Requiere Node ≥ 22.5 (idealmente 24). Sin package.json con dependencies.
+
+**Implicaciones:**
+- Tests con `node:test` + `node --test` (nada de vitest/jest aquí).
+- El cliente MCP se implementa a mano (JSON-RPC stdio, ~60-80 líneas) en vez de usar un SDK.
+- Si algo parece imposible sin dependencia: anotar en HYBRIS y consultar, no instalar.
+
+---
+
+### [ARCH-01] Windows-first en v1
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** Los scripts de instalación son `.ps1`, las rutas usan `%LOCALAPPDATA%`, la detección de GPU usa `nvidia-smi`/WMI. Soportar macOS/Linux ahora duplicaría el trabajo sin usuario real que lo necesite.
+
+**Decisión:** v1 es Windows-first, explícitamente. `fw.mjs` evita rutas hardcodeadas de Windows donde sea gratis hacerlo (usa `node:path`, `os.homedir()`), pero no se prueba ni se promete nada fuera de Windows 11 + PowerShell 5.1.
+
+**Implicaciones:**
+- Los `.ps1` se mantienen en ASCII puro (PowerShell 5.1 corrompe UTF-8 sin BOM al parsear — bug real del 2026-07-07, ver INCIDENT_LOG del repo si se crea).
+- Portar a otro OS = decisión REVISADO nueva, no un PR silencioso.
+
+---
+
+### [INFRA-01] Ollama local como única dependencia de inferencia de fw
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** INFRA
+
+**Contexto:** Embeddings (EmbeddingGemma) e Ícaro (gemma4) necesitan un runtime local.
+
+**Decisión:** Ollama en `localhost:11434` (configurable con `FW_OLLAMA_URL`) es el único runtime de inferencia que `fw` conoce. Toda llamada de chat/advisor pasa `think:false` explícito (la familia Gemma4/Qwen emite thinking tokens ocultos: 408 vs 6 tokens medidos — mismo bug que Anima `callLocal()`).
+
+**Implicaciones:**
+- Sin Ollama todo degrada elegante: lecciones sin embedding (FTS5), Ícaro no disponible con mensaje claro.
+- `fw doctor` verifica y auto-descarga los modelos que falten.
+
+---
+
+<!-- Las entradas nuevas se agregan ARRIBA de esta línea. -->

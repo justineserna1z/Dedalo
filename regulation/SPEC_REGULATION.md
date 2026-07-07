@@ -6,18 +6,21 @@
 
 ## 1. Telemetría (obligatoria desde v1)
 
-Cada delegación (subagente, codex-prompt, tarea HiveMind) agrega una línea a
-`.framework/telemetry.jsonl`:
+> **Decisión [DATA-02] del DECISIONS_LOG de Dédalo:** el almacén único es `fw.db`
+> (tabla `tasks`, vía `fw task-close`). El JSONL existe solo como **formato de
+> export** versionado en git (`fw export`, SPEC_DATA_LAYER §5) — nunca se escribe
+> a mano ni se usa como store.
 
-```json
-{"ts":"2026-07-06T21:30:00-05:00","task":"T3.2-endpoint-pagos","tipo":"feature",
- "clase":"critica","tier_score":0.72,"ejecutor":"principal","modelo":"fable-5",
- "resultado":"aprobado","intentos":1,"dur_min":38,"est_min":45,
- "archivos":["src/payments/payments.service.ts"]}
+Cada delegación (subagente, codex-prompt, tarea HiveMind) se registra al cerrar:
+
+```
+fw task-close --task T3.2-endpoint-pagos --tipo feature --clase critica \
+  --tier-score 0.72 --ejecutor principal --modelo fable-5 \
+  --resultado aprobado --dur 38 --est 45 --archivos "src/payments/payments.service.ts"
 ```
 
 `resultado`: `aprobado | rechazado | escalado | abandonado`. El agente que orquesta
-escribe la línea al cerrar la tarea (regla en CLAUDE.base.md).
+ejecuta el comando al cerrar la tarea (regla en CLAUDE.base.md).
 
 ## 2. Complexity tiering (adaptado de Anima `ComplexityScorer`, Sprint 45)
 

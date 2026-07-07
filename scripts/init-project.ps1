@@ -57,8 +57,11 @@ foreach ($s in @("flow", "module-audit", "spec-dev")) {
 }
 Write-Host "  + skills: flow, module-audit, spec-dev"
 
-# 6. Telemetria
-$tel = Join-Path $ProjectPath ".framework\telemetry.jsonl"
-if (-not (Test-Path $tel)) { New-Item -ItemType File $tel | Out-Null; Write-Host "  + .framework\telemetry.jsonl" }
+# 6. Marcador de version de Dedalo instalada (la telemetria vive en fw.db, no aqui)
+$ver = Join-Path $ProjectPath ".framework\dedalo-version.txt"
+$fwVer = Get-Content (Join-Path $fw "VERSION") -ErrorAction SilentlyContinue
+if ($null -eq $fwVer) { $fwVer = "dev" }
+"$fwVer $(Get-Date -Format 'yyyy-MM-dd')" | Out-File $ver -Encoding utf8
+Write-Host "  + .framework\dedalo-version.txt ($fwVer)"
 
 Write-Host "`nDedalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""

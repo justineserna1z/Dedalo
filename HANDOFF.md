@@ -30,6 +30,11 @@ Cetro, Trono, Hybris).
 
 En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
 
+0. **Refactorización modular + parámetros + tests** — `fw.mjs` pasa a dispatcher +
+   `fw/lib/*.mjs`; los umbrales hardcodeados migran a `fw/defaults.json` (ya
+   existe) vía `loadParams()`; harness `node --test fw/test/` con DB temporal.
+   **Esta tarea va PRIMERO** — todo lo demás se construye sobre esta estructura.
+   Spec: `docs/SPEC_CLI_CONTRACT.md` (leerla entera: exit codes, --json, flags).
 1. **Migración de DBs fuera de OneDrive** — `fw.mjs` hoy escribe `.framework/fw.db`
    dentro del repo (= dentro de OneDrive, riesgo de corrupción SQLite). Debe
    resolver `FW_DATA_DIR` → `config.json` → `%LOCALAPPDATA%\fw\<slug>`.
@@ -51,13 +56,22 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
 
 ## Reglas para trabajar en este repo (vinculantes)
 
+- **`docs/DECISIONS_LOG.md` de este repo es vinculante** — 7 decisiones CERRADAS
+  (cero deps, Windows-first, fw.db único store, estructura modular, defaults+
+  overrides, think:false, evidencia para cambiar parámetros). Leerlo antes de
+  tocar código.
 - **Las specs son la fuente de verdad del diseño.** Si al implementar descubres
   que una spec está mal o incompleta: NO improvises — anota el conflicto en la
-  spec (sección "Desviaciones encontradas") y decide con Justin.
-- **Verificación mecánica antes de cada commit:** `node --check fw/fw.mjs` +
-  correr el comando nuevo en vivo + greps de confirmación. "Se ve bien" no cuenta.
+  spec (sección "Desviaciones encontradas") y decide con Justin. Si crees que un
+  umbral está mal: hipótesis en `HYBRIS.md`, no un cambio silencioso.
+- **Verificación mecánica antes de cada commit:** `node --check` de cada archivo
+  tocado + `node --test fw/test/` en verde + correr el comando nuevo en vivo +
+  greps de confirmación. "Se ve bien" no cuenta.
 - **Cero dependencias en `fw/`** — solo Node stdlib (`node:sqlite`, `fetch`,
-  `child_process`). Es una decisión CERRADA (portabilidad).
+  `child_process`, `node:test`). Decisión CERRADA [ARCH-02].
+- **Contrato del CLI** (`docs/SPEC_CLI_CONTRACT.md`): todo comando soporta
+  `--json` y `--root`, exit codes estables (0/1/2/3/4), parámetros solo desde
+  `defaults.json`+overrides — nunca números mágicos inline.
 - **Scripts `.ps1` en ASCII puro** en su propio código (PowerShell 5.1 corrompe
   UTF-8 sin BOM al parsear) — el contenido generado sí va en español correcto
   con `-Encoding UTF8` explícito. Bug real encontrado 2026-07-07.

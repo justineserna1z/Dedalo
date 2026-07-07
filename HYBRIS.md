@@ -1,0 +1,64 @@
+# HYBRIS — Log de experimentos de Dédalo
+
+> El framework audita su propia soberbia. Formato heredado del EXPERIMENT_LOG de
+> HiveMind (el artefacto más valioso de esa investigación): hipótesis falsable →
+> método → n → resultado → veredicto. Una hipótesis sin método de medición no se
+> anota — se reformula hasta que sea falsable.
+>
+> Regla: los veredictos pueden ser incómodos. H3 de HiveMind ("multi-agente
+> siempre ayuda") resultó FALSA en tareas simples y esa falsificación vale más
+> que diez confirmaciones.
+
+---
+
+## Hipótesis abiertas (v1 — definidas 2026-07-07, sin datos aún)
+
+### H1 — Las lecciones inyectadas en Fase 0 reducen la tasa de rechazo
+
+**Predicción falsable:** las tareas cuyo prompt incluyó resultados de
+`fw lessons-search` tendrán una tasa de rechazo de review menor que las que no,
+a igual clase y tipo.
+**Método:** registrar en telemetría el flag `con_lecciones` (pendiente de agregar
+a `fw task-close`); comparar tasas cuando n≥20 (≥10 por grupo).
+**Estado:** SIN DATOS.
+
+### H2 — La escalera de delegación reduce costo sin subir rechazos
+
+**Predicción falsable:** el costo por tarea *aprobada* con tiering (T1 para
+mecánica, T2 estándar) es menor que ejecutarlo todo en T3, sin que la tasa de
+rechazo suba más de 5 puntos.
+**Método:** requiere captura de costo (SPEC_DATA_LAYER §6). Comparar
+`costo_usd/aprobada` por clase cuando n≥20.
+**Estado:** SIN DATOS (bloqueada por implementación de costos).
+
+### H3 — El checklist F evita sesiones desbocadas sin frenar de más
+
+**Predicción falsable:** las intervenciones en modo active/critical evitarán al
+menos 1 problema real (medido con el campo `util` de `interventions`) por cada
+falso positivo que frene trabajo sano.
+**Método:** registrar cada intervención con `util` 1/0 al cierre del bloque;
+evaluar el ratio cuando n≥10 intervenciones.
+**Estado:** SIN DATOS.
+
+### H4 — Ícaro con think:false mantiene exactitud en sus casos validados
+
+**Predicción falsable:** en clasificación de 1 etiqueta y resúmenes ≤15 palabras,
+`gemma4:e2b` con `think:false` acierta ≥90% contra el juicio del orquestador.
+**Método:** los usos de `fw icaro` se registran (`modelo:"icaro-e2b"`); muestrear
+20 y calificarlos.
+**Estado:** benchmark inicial 2026-07-07 (4 casos: 3 ✅, 1 ❌ extracción
+multi-campo — excluida del alcance por diseño). Falta la muestra en uso real.
+
+---
+
+## Falsificaciones heredadas (de HiveMind, base empírica del diseño)
+
+| Hipótesis | Veredicto | Consecuencia en Dédalo |
+|---|---|---|
+| "Multi-agente mejora toda tarea" | **FALSA** en tareas simples (10/10 vs 10/10 de calidad, 45 min vs 82 s) | `module-audit` solo para módulos enteros; árbol de decisión en ARCHITECTURE |
+| "Un reviewer con evidencia ejecutable detecta más que 'revisa que funcione'" | VERDADERA (7/7 vs 37.5%) | Gate de verificación no negociable |
+| "La calidad del spec previene bugs mejor que el QA los detecta" | VERDADERA | Todo el peso del framework en la fase de especificación |
+
+---
+
+<!-- Nuevos experimentos se agregan arriba de "Falsificaciones heredadas". -->

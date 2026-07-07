@@ -187,10 +187,11 @@ el umbral, con rollback. El framework se calibra a sí mismo sin deriva.
 
 ### Telemetría mínima (habilita todo lo anterior)
 
-Cada delegación registra en `.framework/telemetry.jsonl` del proyecto:
+Cada delegación se registra con `fw task-close` en `fw.db` (tabla `tasks`):
 `{fecha, tipo_tarea, clase_riesgo, tier_score, ejecutor/modelo, resultado(review),
-duración_vs_estimado, archivos}`. Sin esto, la capa 3 es decorativa — con esto,
-es un sistema que aprende.
+duración_vs_estimado, archivos}`. El JSONL es solo el formato de export versionado
+en git (`fw export`). Sin esto, la capa 3 es decorativa — con esto, es un sistema
+que aprende.
 
 ---
 
@@ -213,7 +214,7 @@ Tarea nueva
 ├── AGENTS.md            ← GENERADO por sync-agents (no editar a mano)
 ├── .mcp.json            ← desde mcp.base.json (rutas .engram ajustadas)
 ├── .claude/skills/      ← symlink/copia de skills del framework
-├── .framework/telemetry.jsonl
+├── .framework/config.json  (fw.db vive fuera de OneDrive, ver SPEC_DATA_LAYER §1)
 └── docs/
     ├── specs/ · DECISIONS_LOG.md · INCIDENT_LOG.md · codex-prompts/
 ```

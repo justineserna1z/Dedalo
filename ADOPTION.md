@@ -46,7 +46,7 @@ DO-NOT-REVERT existentes se conservan intactas).
 - Job de consolidación de memoria (sleep-cycle de proyecto).
 - Daemon de regulación automática reutilizando `FreeEnergyCoordinator`,
   `HiveCriticalityEngine` y `AgentQualityTracker` de HiveMind (ya testeados: 321 tests)
-  leyendo `.framework/telemetry.jsonl`.
+  leyendo `fw.db` (tabla tasks).
 
 ## Registro de decisiones del framework
 

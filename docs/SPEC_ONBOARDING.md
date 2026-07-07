@@ -62,7 +62,7 @@ No se encontró instalación previa — corriendo init-project.ps1...
   = CLAUDE.md ya existe — fusionar a mano las secciones del framework
   + .mcp.json
   + skills: flow, module-audit, spec-dev
-  + .framework/telemetry.jsonl
+  + .framework/ (config del proyecto; fw.db se crea fuera de OneDrive)
 Dédalo instalado en Engram.
 
 Calibrando GPU local...

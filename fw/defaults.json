@@ -1,0 +1,45 @@
+{
+  "_comment": "Parámetros de Dédalo. Decisión [DATA-03]: nunca valores mágicos en el código. Cada proyecto puede sobreescribir cualquier clave en .framework/config.json bajo 'overrides'. Cambiar un DEFAULT exige entrada en docs/DECISIONS_LOG.md con ≥10 casos de evidencia ([PROCESS-03]).",
+  "embed": {
+    "model": "embeddinggemma",
+    "dims": 256,
+    "ollama_url": "http://localhost:11434",
+    "timeout_ms": 30000
+  },
+  "lessons": {
+    "floor_constraint": 0.45,
+    "floor_default": 0.1,
+    "search_min_score": 0.15,
+    "search_top_k": 5,
+    "use_boost": 0.05,
+    "weight_max": 2.0,
+    "dedup_cosine": 0.88
+  },
+  "gpu": {
+    "vram_budget_ratio": 0.75,
+    "chat_family": "gemma4"
+  },
+  "icaro": {
+    "think": false,
+    "prefix_borrador": "[borrador]",
+    "max_output_tokens": 200
+  },
+  "regulation": {
+    "f_active_threshold": 2,
+    "f_critical_threshold": 4,
+    "stress_review_rejected": 0.12,
+    "stress_executor_error": 0.08,
+    "stress_test_broken": 0.1,
+    "stress_decay_per_approved": -0.05,
+    "stress_backpressure_threshold": 0.5,
+    "estimate_deviation_factor": 2.0
+  },
+  "tiering": {
+    "micro_max": 0.25,
+    "estandar_max": 0.55,
+    "complejo_max": 0.8
+  },
+  "evidence": {
+    "min_cases_param_change": 10
+  }
+}
