@@ -15,11 +15,13 @@ import { onboard, onboardVerify } from './lib/onboard.mjs';
 import { graphRender } from './lib/graph.mjs';
 import { icaro } from './lib/icaro.mjs';
 import { prodUnlock, prodStatus, prodLock } from './lib/prod.mjs';
+import { sleep } from './lib/sleep.mjs';
+import { tierReport } from './lib/tier-report.mjs';
 
 // Flags booleanos: NUNCA consumen el token siguiente como valor.
 // Sin esta lista, `icaro --json "pregunta"` se tragaba la pregunta
 // (CLI orden-dependiente = footgun para agentes; contrato §5).
-const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost']);
+const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost', 'dry-run']);
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -74,6 +76,8 @@ uso:
   fw prod-unlock --reason "motivo" [--ttl 30m]   ventana temporal de acceso a producción
   fw prod-status                                 estado de la ventana prod
   fw prod-lock                                   cierra la ventana antes del TTL
+  fw sleep [--dry-run]                           ciclo nocturno: embed, dedup, decay, export
+  fw tier-report                                 sugerencias de tier con evidencia
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -100,7 +104,7 @@ async function main() {
     return;
   }
 
-  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status', 'export', 'icaro']);
+  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status', 'export', 'icaro', 'sleep', 'tier-report']);
   let db = null;
   try {
     if (dbCommands.has(cmd)) db = openDb(params);
@@ -210,6 +214,14 @@ async function main() {
       }
       case 'prod-lock': {
         emit(prodLock(root, flags), flags);
+        break;
+      }
+      case 'sleep': {
+        emit(await sleep(root, params, db, { dryRun: Boolean(flags['dry-run']) }), flags);
+        break;
+      }
+      case 'tier-report': {
+        emit(tierReport(db, params), flags);
         break;
       }
       default: {

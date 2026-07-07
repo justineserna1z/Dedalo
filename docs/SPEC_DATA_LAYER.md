@@ -114,7 +114,7 @@ CIERRE de tarea (Etapa 7):
 PERIÓDICO (sleep-cycle de proyecto, v1.1):
   - dedup: coseno ≥ 0.88 entre lecciones → fusionar y reforzar weight
   - decay: weight *= e^(-Δt/τ) con piso = floor; lo no usado se hunde, nunca las constraints
-  - promoción: lección local usada en ≥2 proyectos → copiar a global.db
+  - promoción: lección local usada en ≥2 proyectos → copiar a global.db **(pendiente v1 — no implementado)**
 ```
 
 ## 5. Sincronización con los archivos fuente
