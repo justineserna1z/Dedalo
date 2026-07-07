@@ -48,15 +48,36 @@ así". El efecto wow nace de unirlos en un solo grafo consultable.
 `fw graph-render` genera una vista HTML autocontenida (sin dependencias externas,
 mismo estándar que los Artifacts: todo inline) con el grafo consolidado del
 proyecto, coloreado por tipo de nodo (código / decisión / incidente / lección),
-con las `constraint` resaltadas. Es lo que abre `fw onboard` en el paso 5.
+con las `constraint` resaltadas. Contenido exacto y secuencia de uso:
+`SPEC_ONBOARDING.md` §5.
 
-## Esfuerzo y secuencia
+## Esfuerzo y secuencia — DECISIÓN 2026-07-07: cliente MCP embebido en v1
 
-Esto es la pieza de mayor esfuerzo de ingeniería del framework (fork real de un MCP)
-— **v1.1/v2, no v1**. En v1, el sustituto barato: `fw graph-render --lite` genera el
-mismo HTML pero con datos ya disponibles hoy sin forkear nada — `query_graph` de
-`codebase-memory-mcp` para nodos de código + lectura directa de `fw.db` para
-decisiones/lecciones, unidos en el render aunque vivan en motores distintos. El
-fork a Memgraph unificado se hace cuando el `.lite` demuestre que el efecto wow
-vale la inversión (criterio: un piloto de onboarding real, no solo intuición —
-mismo principio de evidencia del resto del framework).
+El fork completo a un único motor Memgraph (nodos de código + conocimiento en el
+mismo grafo, retirando `codebase-memory-mcp` como servidor aparte) **sigue siendo
+v1.1/v2** — es la pieza de mayor esfuerzo de ingeniería del framework y no se
+justifica sin antes probar que el efecto wow vale la inversión.
+
+Lo que SÍ se adelanta a v1: **un cliente MCP stdio mínimo embebido en `fw.mjs`**
+(~60-80 líneas, JSON-RPC sobre stdio, sin dependencias). Sin esto, `fw graph-render
+--lite` solo podría llamar a `codebase-memory-mcp` si una sesión de Claude Code (u
+otro cliente MCP) estuviera orquestando la llamada — lo cual rompe la promesa de
+portabilidad (`SPEC_PORTABILITY.md`): `fw` debe funcionar standalone, desde
+cualquier terminal, sin un agente LLM de por medio.
+
+**Diseño del cliente (`fw/mcp-client.mjs`):**
+1. Lee `.mcp.json` del proyecto, localiza el servidor por nombre (ej.
+   `codebase-memory-mcp`), y solo soporta transporte **stdio** en v1 (es lo que usan
+   `codebase-memory-mcp` y `engram`; los MCP `"type":"http"` como Supabase quedan
+   fuera del cliente — no los necesita el grafo).
+2. Lanza el proceso (`command` + `args` + `env` del JSON) vía `child_process.spawn`.
+3. Handshake mínimo: envía `initialize` por stdin (JSON-RPC 2.0, un mensaje por
+   línea), lee la respuesta de stdout.
+4. Llama `tools/call` con el nombre de la tool (`get_architecture`, `query_graph`)
+   y los argumentos; parsea la respuesta; cierra el proceso (`SIGTERM`).
+5. Reutilizable más allá del grafo: cualquier comando futuro de `fw` que necesite
+   hablar con un MCP stdio configurado usa el mismo cliente.
+
+**Degradación si no hay MCP de código configurado o falla el handshake:** el mapa
+se genera solo con los nodos de `fw.db` (decisiones, incidentes, lecciones) — sin
+nodos de código, con una nota visible explicando por qué, nunca un error fatal.

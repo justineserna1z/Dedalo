@@ -24,6 +24,18 @@
 | `scripts/init-project.ps1` | Instala el framework en un proyecto |
 | `scripts/sync-agents.ps1` | Genera AGENTS.md desde CLAUDE.md (fuente única) |
 
+## Estado — construido vs. especificado
+
+**Construido y probado en vivo:** `fw gpu-detect`, `fw config`, `fw task-start`,
+`fw lesson-add`/`lessons-search`/`embed-pending` (con embeddings reales), `fw
+task-close`/`review-add`/`status`, `init-project.ps1`, `sync-agents.ps1`.
+
+**Especificado, pendiente de implementar** (siguiente fase de trabajo): `fw
+onboard`, `fw doctor`, `fw rebuild`/`fw export`, `fw graph-render` + cliente MCP
+embebido (`fw/mcp-client.mjs`), `fw icaro`, `fw prod-unlock`, `fw providers
+refresh`, `fw tier-report`. Detalle de cada uno en su spec correspondiente (tabla
+de arriba).
+
 ## Instalar en un proyecto
 
 ```powershell
