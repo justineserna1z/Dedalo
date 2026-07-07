@@ -218,6 +218,24 @@ Tarea nueva
     ├── specs/ · DECISIONS_LOG.md · INCIDENT_LOG.md · codex-prompts/
 ```
 
+## Naming (pendiente de confirmar)
+
+Candidato: **Soberbia**. Connotación deliberadamente ambivalente en español
+(arrogancia/hubris) — coherente con la ambición de "liderar la frontera" siempre
+que la regulación (Capa 3) exista precisamente para contenerla. Convención
+propuesta para nombrar piezas internas con el mismo campo léxico, no como broma
+sino como recordatorio funcional:
+
+| Nombre interno | Pieza | Por qué |
+|---|---|---|
+| **Ícaro** | La capa de regulación (índice F, backpressure) | Existe para frenar el vuelo antes de que se queme — el chequeo a la propia soberbia |
+| **Cetro** | El CLI (`fw`) | La herramienta de mando del orquestador |
+| **Trono** | `CLAUDE.md` / fuente única de instrucciones | De ahí se gobierna todo lo demás |
+| **Hybris** (o `EXPERIMENT_LOG.md`) | El log de experimentos que falsifica hipótesis propias | Autocrítica explícita — la soberbia que se audita a sí misma |
+
+No se renombra nada todavía — carpeta y commits siguen como `Framework` hasta
+confirmación explícita, para no reescribir historia de git sin necesidad.
+
 ## Roadmap
 
 - **v1.0 (ahora):** capas 1–2 completas + regulación manual (tiering, F como checklist

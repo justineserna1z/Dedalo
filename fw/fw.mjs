@@ -4,8 +4,13 @@
 // Fuente de verdad = markdown en git; esta DB es derivada y reconstruible.
 // Spec: docs/SPEC_DATA_LAYER.md
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const execFileP = promisify(execFile);
+const FW_ROOT = dirname(fileURLToPath(import.meta.url));
 
 const OLLAMA = process.env.FW_OLLAMA_URL ?? 'http://localhost:11434';
 const EMBED_MODEL = process.env.FW_EMBED_MODEL ?? 'embeddinggemma';
@@ -123,6 +128,35 @@ switch (cmd) {
     console.log(`${n}/${rows.length} embeddings completados`);
     break;
   }
+  case 'config': {
+    const cfgPath = join(flags.root ?? process.cwd(), '.framework', 'config.json');
+    const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {};
+    if (pos[0] === 'telemetry') {
+      if (pos[1]) {
+        if (!['off', 'local-only', 'aggregate'].includes(pos[1])) {
+          console.error("valor inválido. Usa: off | local-only | aggregate"); process.exit(1);
+        }
+        cfg.telemetry_sharing = pos[1];
+        cfg.telemetry_sharing_set_at = now();
+        writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+        console.log(`telemetry_sharing = ${pos[1]}`);
+      } else {
+        console.log(`telemetry_sharing = ${cfg.telemetry_sharing ?? '(sin definir — se pedirá en el primer uso)'}`);
+      }
+    } else {
+      console.log(JSON.stringify(cfg, null, 2));
+    }
+    break;
+  }
+  case 'task-start': {
+    const cfgPath = join(flags.root ?? process.cwd(), '.framework', 'config.json');
+    const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {};
+    cfg._open_task = { task: flags.task, started_at: now() };
+    if (!existsSync(dirname(cfgPath))) mkdirSync(dirname(cfgPath), { recursive: true });
+    writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+    console.log(`tarea ${flags.task} abierta a las ${cfg._open_task.started_at} (ventana para captura automática de tokens)`);
+    break;
+  }
   case 'task-close': {
     db.prepare(`INSERT INTO tasks (ts,task,tipo,clase,tier_score,ejecutor,modelo,resultado,intentos,dur_min,est_min,archivos)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
@@ -141,6 +175,45 @@ switch (cmd) {
     console.log('review registrada');
     break;
   }
+  case 'gpu-detect': {
+    const registry = JSON.parse(readFileSync(join(FW_ROOT, 'models.json'), 'utf8'));
+    const variants = registry.providers.ollama_local['chat_variants_gb_verificado_2026-07-07'];
+    let vramGb = null, source = null;
+    try {
+      const { stdout } = await execFileP('nvidia-smi', ['--query-gpu=memory.total', '--format=csv,noheader,nounits']);
+      vramGb = Number(stdout.trim().split('\n')[0]) / 1024;
+      source = 'nvidia-smi';
+    } catch {
+      try {
+        const { stdout } = await execFileP('powershell', ['-NoProfile', '-Command',
+          "(Get-CimInstance Win32_VideoController | Sort-Object AdapterRAM -Descending | Select-Object -First 1).AdapterRAM"]);
+        const bytes = Number(stdout.trim());
+        if (bytes > 0) { vramGb = bytes / 1e9; source = 'wmi (aproximado)'; }
+      } catch { /* sin GPU detectable */ }
+    }
+    const budgetGb = vramGb ? vramGb * 0.75 : 0; // 25% de margen para KV-cache/contexto
+    const sorted = Object.entries(variants).sort((a, b) => a[1] - b[1]); // menor a mayor
+    let choice = sorted[0][0]; // default: el más pequeño disponible
+    let fitsFully = false;
+    for (const [tag, gb] of sorted) {
+      if (gb <= budgetGb) { choice = tag; fitsFully = true; } // el mayor que quepa
+    }
+    const cfgDir = join(flags.root ?? process.cwd(), '.framework');
+    if (!existsSync(cfgDir)) mkdirSync(cfgDir, { recursive: true });
+    const cfgPath = join(cfgDir, 'config.json');
+    const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {};
+    cfg.local_model = `gemma4:${choice}`;
+    cfg.gpu_vram_gb = vramGb ? Number(vramGb.toFixed(1)) : null;
+    cfg.gpu_detect_source = source;
+    cfg.fits_fully_in_vram = fitsFully;
+    cfg.gpu_detected_at = now();
+    writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
+    console.log(`GPU: ${vramGb ? vramGb.toFixed(1) + ' GB VRAM (' + source + ')' : 'no detectada'}`);
+    console.log(`Presupuesto (75%): ${budgetGb.toFixed(1)} GB`);
+    console.log(`Elegido: gemma4:${choice} (${variants[choice]} GB) — ${fitsFully ? 'cabe completo en VRAM' : 'NO cabe completo, Ollama hará offload parcial a RAM/CPU'}`);
+    console.log(`Guardado en .framework/config.json`);
+    break;
+  }
   case 'status': {
     const t = db.prepare(`SELECT modelo,tipo,COUNT(*) n,
         SUM(resultado='aprobado') ok, AVG(dur_min/NULLIF(est_min,0)) desvio
@@ -156,9 +229,12 @@ switch (cmd) {
     console.log(`fw — capa de datos del Framework
 uso:
   fw init
+  fw gpu-detect                    detecta VRAM y elige variante Gemma4 local (models.json)
+  fw config telemetry [off|local-only|aggregate]
   fw lesson-add [--kind constraint|incident|pattern|preference] [--source X] "texto"
   fw lessons-search [--k 5] "descripción de la tarea"
   fw embed-pending
+  fw task-start --task T1.2
   fw task-close --task T1.2 --tipo feature --clase critica --modelo sonnet --resultado aprobado --dur 38 --est 45 [--archivos "a.ts,b.ts"]
   fw review-add --task 3 --severidad critica --categoria tenant-leak "detalle"
   fw status

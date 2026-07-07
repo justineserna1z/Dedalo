@@ -11,6 +11,15 @@
 2. **Localizar y versionar el fuente de `engram.exe`** (hoy solo binario en
    `C:/Users/justi/bin/`). Es la pieza núcleo de memoria del framework.
 3. Eliminar o documentar `Sistemas/MCP/Liin/` (vacía).
+4. **Sacar las DBs de OneDrive** (`SPEC_DATA_LAYER.md` §1): script que mueve
+   `.engram/` y cualquier `.framework/fw.db` existente a `%LOCALAPPDATA%\fw\`,
+   reescribe los `.mcp.json`/`config.json` afectados, y corre
+   `PRAGMA integrity_check` antes de dar por buena la migración. **Nota de
+   implementación pendiente:** `fw.mjs` hoy escribe en `<root>/.framework/fw.db`
+   (dentro de OneDrive) — falta el `FW_DATA_DIR` real en el código, hoy solo
+   especificado. Hacerlo antes del piloto (Fase B), no después.
+5. Perfiles de entorno y `prod-unlock` (`SPEC_SECURITY.md`) — sin esto, el piloto
+   en Engram correría con el `.mcp.json` de siempre, que no distingue dev de prod.
 
 ## Fase B — Piloto (1 proyecto, 1–2 semanas)
 

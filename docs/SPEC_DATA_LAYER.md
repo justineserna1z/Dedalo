@@ -15,6 +15,18 @@ por proyecto:  <repo>/.framework/fw.db        (telemetría + lecciones locales)
 global:        ~/.framework/global.db          (lecciones transferibles entre proyectos)
 ```
 
+**Ubicación real, fuera de OneDrive:** el Desktop está sincronizado por OneDrive;
+SQLite escribiéndose en una carpeta sincronizada es un riesgo de corrupción conocido.
+La DB vive en `%LOCALAPPDATA%\fw\<slug-proyecto>\fw.db` (slug = nombre + hash corto
+de la ruta). El repo solo guarda `.framework/config.json` con el puntero. Resolución
+en `fw.mjs`: `FW_DATA_DIR` (env) → `config.json` → default en LOCALAPPDATA.
+
+Esto significa que la DB **no viaja** entre máquinas con OneDrive — es intencional
+(es derivada, no fuente de verdad). El puente entre máquinas es `fw export` (JSONL
+sin embeddings, liviano, sí versionado en git) + `fw rebuild` en la máquina nueva
+(re-embebe localmente). Se ejecuta en el ciclo nocturno (§4) y en onboarding
+(`SPEC_ONBOARDING.md`).
+
 ## 1. Qué se guarda (y qué mejora cada dato)
 
 | Dato | Tabla | Qué mejora |
@@ -66,6 +78,9 @@ CREATE TABLE specs (
 );
 ```
 
+`tasks` incluye además `tokens_in INTEGER, tokens_out INTEGER, costo_usd REAL,
+costo_estimado INTEGER DEFAULT 0` (ver §4).
+
 ## 3. Embeddings
 
 - **Modelo:** `embeddinggemma` (Google, 300M, 768 dims) servido por **Ollama local**
@@ -108,3 +123,46 @@ PERIÓDICO (sleep-cycle de proyecto, v1.1):
 las convierte en `lessons(kind=constraint|incident)` — así la base siempre puede
 reconstruirse desde git (`fw rebuild`). La flecha va de markdown → DB; nunca al revés
 sin revisión humana.
+
+## 6. Costos — captura automática de tokens
+
+Manual desde el día 1 ya no es la meta: **medir costo por tarea es lo que valida o
+refuta la escalera de delegación** (¿de verdad Haiku ahorra? ¿GLM-5.2 compensa el
+riesgo de privacidad con el ahorro?). Diseño de captura automática:
+
+- `fw task-start --task T3.2` marca el inicio (ya implementado) — abre la ventana
+  de tiempo de la tarea en `.framework/config.json`.
+- Al cerrar (`fw task-close`), si no se pasan `--tokens-in/--tokens-out` a mano, `fw`
+  intenta **auto-importar** desde la fuente del editor activo, vía un adaptador:
+  - **Claude Code:** parsea `~/.claude/projects/<proyecto>/*.jsonl` (los transcripts
+    ya incluyen tokens de entrada/salida/caché por mensaje) y suma lo que cae dentro
+    de la ventana `[started_at, ahora]`.
+  - **Otros editores** (Codex, Cursor, opencode): adaptador propio por formato de
+    transcript, agregado bajo demanda cuando se usen en la práctica
+    (`fw/parsers/<editor>.mjs`, seleccionado por `FW_EDITOR` o autodetección).
+  - Si no hay transcript localizable: cae a estimación por clase de modelo × duración,
+    marcada `costo_estimado:1` para no contaminar el análisis de costo real.
+- `costo_usd` se calcula con la tabla de precios de `fw/models.json` (por modelo,
+  con fecha — los precios cambian; se recalcula histórico si se actualiza la tabla).
+- `fw status`/`fw tier-report` (SPEC_MODEL_ROUTING §4) usan `costo_usd` real primero,
+  estimado solo si no hay otra opción, y siempre distinguen cuál es cuál en el output.
+
+## 7. Participación opcional — compartir datos para mejorar el framework
+
+Justin puede querer que la telemetría de varios proyectos (o, a futuro, de otros
+usuarios del framework) alimente un aprendizaje agregado. Esto **nunca es silencioso**:
+
+- `.framework/config.json` → `telemetry_sharing`: `off` (nada sale del proyecto,
+  default hasta que se elija) | `local-only` (se consolida en `~/.framework/global.db`
+  de esta máquina, nunca sale de ella) | `aggregate` (se sincroniza a un almacén
+  central, cuando exista, para mejorar tiering/ruteo entre proyectos/usuarios).
+- Primer uso de `fw` en un proyecto pregunta una vez (patrón conocido: npm, gh,
+  VS Code) — `fw config telemetry <modo>` cambia la elección cuando sea.
+- **Frontera dura en modo `aggregate`:** solo viajan campos no sensibles y sin texto
+  libre — `tipo, clase, tier_score, modelo, resultado, dur_min, est_min, costo_usd`.
+  **Nunca** el `text` de lecciones/specs, nombres de archivo, ni nada que pueda
+  identificar cliente o negocio. Esta frontera es la misma que ya rige para
+  proveedores externos de baja confianza (SPEC_MODEL_ROUTING §2, GLM-5.2).
+- v2: el ruteo por historial (Thompson Sampling, SPEC_REGULATION §3) usa
+  `aggregate` como prior entre proyectos cuando un proyecto nuevo no tiene
+  telemetría propia todavía — arranca informado en vez de uniforme.

@@ -1,7 +1,8 @@
 # Framework de trabajo con IA
 
-> Nombre pendiente. Sistema replicable de trabajo con agentes, destilado de los
-> proyectos del workspace (Aiva, Engram, NexoContable, HiveMind, Anima).
+> Nombre candidato: **Soberbia** (pendiente de confirmar — ver `ARCHITECTURE.md`
+> §Naming). Sistema replicable de trabajo con agentes, destilado de los proyectos
+> del workspace (Aiva, Engram, NexoContable, HiveMind, Anima).
 > Auditoría de origen: 2026-07-06.
 
 ## Mapa
@@ -13,6 +14,14 @@
 | `templates/` | SPEC_TEMPLATE, DECISIONS_LOG, INCIDENT_LOG, codex-prompt, CLAUDE.base, mcp.base |
 | `skills/` | flow (7 etapas), module-audit (subagentes por arista), spec-dev (gobernanza) |
 | `regulation/SPEC_REGULATION.md` | Capa adaptativa: tiering, índice F, backpressure, telemetría |
+| `docs/SPEC_DATA_LAYER.md` | fw.db: lecciones+embeddings, costos, telemetría, opt-in de datos |
+| `docs/SPEC_MODEL_ROUTING.md` | GPU-detección local, GLM-5.2, registro de proveedores, tiers |
+| `docs/SPEC_SECURITY.md` | Perfiles dev/prod, `prod-unlock`, escaneo de secrets |
+| `docs/SPEC_ONBOARDING.md` | Qué pasa al instalar en máquina/persona nueva |
+| `docs/SPEC_MEMORY_GRAPH.md` | Grafo unificado código+conocimiento (efecto wow) |
+| `docs/SPEC_PORTABILITY.md` | Cómo sobrevive a cambiar de editor de código |
+| `fw/fw.mjs` | CLI funcional: lecciones+embeddings, telemetría, gpu-detect, config |
+| `fw/models.json` | Registro de proveedores/tiers (editable, gobernado por evidencia) |
 | `scripts/init-project.ps1` | Instala el framework en un proyecto |
 | `scripts/sync-agents.ps1` | Genera AGENTS.md desde CLAUDE.md (fuente única) |
 

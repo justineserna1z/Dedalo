@@ -1,0 +1,49 @@
+{
+  "_comment": "Registro de proveedores y tiers. Editarlo es un cambio de framework: requiere entrada en DECISIONS_LOG (docs/SPEC_MODEL_ROUTING.md). Actualizar tamaños con `fw providers refresh`.",
+  "_updated": "2026-07-07",
+  "tiers": {
+    "T0": "local-privado — datos sensibles, no sale de la máquina",
+    "T1": "barato — tareas mecánicas",
+    "T2": "medio — tareas estándar",
+    "T3": "frontera — crítico, diseño, decisiones arquitectónicas"
+  },
+  "providers": {
+    "anthropic": {
+      "auth": "claude-code-session",
+      "privacy": "external-us",
+      "models": {
+        "T3": "claude-fable-5",
+        "T2": "claude-sonnet-5",
+        "T1": "claude-haiku-4-5"
+      }
+    },
+    "zhipu": {
+      "auth": "api-key",
+      "privacy": "external-cn",
+      "note": "MIT open-weight, 1M contexto, ~1/5-1/6 el costo de Opus/GPT en coding benchmarks. Riesgo de datos reportado por prensa para uso vía API — NUNCA usar en tareas con datos de cliente o clase=critica (ver SPEC_MODEL_ROUTING privacidad).",
+      "cost_per_M_usd": { "in": 1.40, "out": 4.40 },
+      "models": { "T2": "glm-5.2" }
+    },
+    "openai_codex": {
+      "auth": "codex-cli-session",
+      "privacy": "external-us",
+      "models": { "T2": "codex-default", "T3": "codex-high" }
+    },
+    "ollama_local": {
+      "auth": "none",
+      "privacy": "local",
+      "note": "Familia Gemma4 (elastic sizing) + EmbeddingGemma para embeddings. Tier local se resuelve con `fw gpu-detect`.",
+      "embedding_model": "embeddinggemma",
+      "chat_family": "gemma4",
+      "chat_variants_gb_verificado_2026-07-07": {
+        "e2b": 7.16,
+        "e4b": 9.61,
+        "12b": 7.56,
+        "26b": 17.99,
+        "31b": 19.87
+      },
+      "nota_tamanos": "Los tamaños NO son monótonos con el parámetro nominal: e2b/e4b usan mayor precisión por defecto (elastic/matryoshka) que 12b (más cuantizado). fw gpu-detect compara contra el tamaño real, no contra el nombre.",
+      "models": { "T0": "gemma4:auto" }
+    }
+  }
+}
