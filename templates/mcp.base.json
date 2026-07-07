@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp"
+    },
+    "mcp-search": {
+      "command": "C:/Users/justi/.bun/bin/bun.exe",
+      "args": [
+        "C:/Users/justi/.claude/plugins/cache/thedotmack/claude-mem/12.1.6/scripts/mcp-server.cjs"
+      ]
+    },
+    "engram": {
+      "command": "C:/Users/justi/bin/engram.exe",
+      "args": ["mcp", "--tools=agent"],
+      "env": {
+        "ENGRAM_DATA_DIR": "__PROJECT_PATH__/.engram"
+      }
+    },
+    "codebase-memory-mcp": {
+      "command": "C:/Users/justi/AppData/Local/Programs/codebase-memory-mcp/codebase-memory-mcp.exe",
+      "args": []
+    },
+    "mcp-memgraph": {
+      "command": "C:/Users/justi/.local/bin/mcp-memgraph.exe",
+      "args": [],
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "MEMGRAPH_URL": "bolt://localhost:7687",
+        "MCP_READ_ONLY": "true"
+      }
+    }
+  }
+}
