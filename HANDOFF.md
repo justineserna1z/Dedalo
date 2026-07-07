@@ -3,6 +3,9 @@
 > Actualizado: 2026-07-07. Escrito para que cualquier agente (Cursor, Codex,
 > Claude Code, humano) pueda continuar sin contexto previo. Repo:
 > https://github.com/andrewcorpdesing-coder/Dedalo
+>
+> **BACKLOG v1 COMPLETO: 10/10 tareas.** Dédalo pasa de "en construcción" a
+> "en piloto". Ver "Qué sigue" al final — no es más CLI, es usarlo en Engram.
 
 ## Qué es esto
 
@@ -13,100 +16,96 @@ tests, EXPERIMENT_LOG) y Anima (FEP/homeostasis). Leer `ARCHITECTURE.md` primero
 — las 3 capas (proceso, memoria, regulación) y la convención de nombres (Ícaro,
 Cetro, Trono, Hybris).
 
-## Estado: qué está CONSTRUIDO y probado en vivo
+## Root canónico [ARCH-04]
 
-| Pieza | Evidencia |
-|---|---|
-| `fw/fw.mjs` — CLI cero dependencias (Node ≥22.5, `node:sqlite`) | Todos sus comandos corridos en vivo en la máquina de Justin |
-| Lecciones con embeddings (EmbeddingGemma vía Ollama, 256 dims MRL) | Búsqueda semántica probada en español: query "streaming de chat" → constraint de SSE/Coolify con score 0.63 sin keywords compartidas |
-| `fw gpu-detect` | Corrido real: RTX 4050 6GB → `gemma4:e2b`, `fits_fully_in_vram:false` |
-| `fw config telemetry` / `task-start` / `task-close` / `review-add` / `status` / `lesson-add` / `lessons-search` / `embed-pending` | Probados |
-| `scripts/init-project.ps1` + `scripts/sync-agents.ps1` (genera AGENTS.md + `.cursor/rules/framework.mdc` + GEMINI.md desde CLAUDE.md) | Probados end-to-end contra proyecto de prueba; tildes verificadas intactas |
-| Benchmark de `gemma4:e2b` como advisor local (Ícaro) | 44-56 tok/s; bueno en clasificar/razonar corto/resumir; falla extracción multi-campo; **regla dura: `think:false` en toda llamada** (408→6 tokens) |
+El proyecto Dédalo es **el repo entero**, no `fw/`. Todos los comandos corren
+desde la raíz del repo, sin `--root fw`. El repo tiene `.mcp.json` propio
+(`codebase-memory-mcp`) para que `graph-render` incluya nodos de código.
+`.framework/config.json` (raíz) apunta `data_dir` a la DB real.
 
-`fw.db` actual (en `fw/.framework/`): 8 lecciones reales (incluida una firmada
-"Fable 5, despedida 2026-07-07" que sirve de canario — si una migración la
-pierde, se rompió la DB) y 2 filas de telemetría (demo + tarea 0).
+## Estado: 10/10 tareas completadas, cada una verificada independientemente
 
-## Qué está ESPECIFICADO pero NO implementado (el trabajo pendiente)
+| # | Tarea | Commit(s) | Verificación clave |
+|---|---|---|---|
+| 0 | Refactor modular (`fw.mjs` → dispatcher + `fw/lib/`) | 7815c7e | 19/19 tests, JSON puro |
+| 1 | DBs fuera de OneDrive (`fw migrate`) | f8493b5 | integrity_check ok, canario intacto |
+| 2 | `fw doctor` (preflight, 6 chequeos) | 2ea543f | 6/6 en vivo, exit 0 |
+| 3 | `fw export`/`rebuild` (JSONL sin embeddings) | dd9c955 | round-trip tmpdir, DB real intacta |
+| 4 | `fw onboard` (ceremonia, escenarios A/B/C, `--verify`) | 1aa7ee8 | escenario B end-to-end, tildes OK |
+| 5 | Cliente MCP + `fw graph-render` (el mapa) | a0551b1, 0c764ac | mapa autocontenido (0 refs externas), canario visible |
+| — | [ARCH-04] Root = repo entero + `.mcp.json` | 15d2ab7 | mapa completo: 8 lecciones + 8 decisiones, degraded:false |
+| 6 | `fw icaro` (advisor local, gemma4:e2b) | a80f748, fd49d97 | cita lección real, think:false (eval_count 4-24), no-boost confirmado |
+| 7 | `fw prod-unlock`/`status`/`lock` | a3b0d08 | ciclo completo, `PROD_ACCESS_LOG.md` con 2 filas |
+| 8 | Telemetría de costos (tokens/costo_usd) | 0907e92 | schema migrado in-place, 16→20 filas intactas, sin precios inventados |
+| 9 | `fw sleep` + `fw tier-report` | 39bf434 | **primera corrida real por el orquestador**: 0 dedups, 8 decays respetando floors, canario sobrevive; tier-report sin sugerencias espurias (n<10) |
 
-En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
+`fw.db` real (`%LOCALAPPDATA%\fw\fw-e5133689\fw.db`): **8 lecciones** (incluida
+la firmada "Fable 5, despedida 2026-07-07" — el canario de integridad que ha
+sobrevivido migrate, rebuild, sleep y 20 filas de telemetría) + **1 review**
+registrada (defecto de `parseArgs` encontrado en verificación independiente).
 
-0. ✅ **COMPLETADA 2026-07-07** (commit 7815c7e, ejecutor: Cursor; verificada
-   independientemente por el orquestador: 19/19 tests, comportamiento intacto,
-   JSON puro válido). Refactorización modular: `fw.mjs` = dispatcher, lógica en
-   `fw/lib/` (db, embed, lessons, telemetry, gpu), `loadParams()` con merge
-   defaults→overrides→env, handlers que devuelven `{exitCode, human, json}`.
-   Spec: `docs/SPEC_CLI_CONTRACT.md`.
-1. ✅ **COMPLETADA 2026-07-07** (commit f8493b5, ejecutor: Cursor; verificada
-   independientemente: 26/26 tests, DB real migrada a
-   `%LOCALAPPDATA%\fw\fw-e5133689\fw.db` con integrity_check ok, canario
-   presente, legacy eliminada, migrate idempotente). Resolución:
-   `FW_DATA_DIR` → `config.json data_dir` → `%LOCALAPPDATA%\fw\<slug>`.
-2. ✅ **COMPLETADA 2026-07-07** (commit 2ea543f, Cursor; verificada: 35/35 tests,
-   `doctor` 6/6 en vivo con exit 0, JSON puro, chequeos inyectables).
-3. ✅ **COMPLETADA 2026-07-07** (commit dd9c955, Cursor; verificada: round-trip
-   export→rebuild en tmpdir con 8 lecciones re-embebidas y canario presente,
-   cero fugas de embeddings al JSONL, DB real intacta, snapshot versionado en
-   `fw/docs/export/`).
-4. ✅ **COMPLETADA 2026-07-07** (commit 1aa7ee8, Cursor; verificada en vivo:
-   escenario B end-to-end con tildes intactas, DB fuera del repo con slug
-   propio, idempotente, `--verify` exit 0, `--json` puro; exit 2 esperado
-   mientras el paso del mapa sea stub — se enchufa en la tarea 5 sustituyendo
-   `formatMapStub()`; incluyó fix de parseArgs para flags booleanos).
-5. ✅ **COMPLETADA 2026-07-07** (commits a0551b1 + 0c764ac, Cursor; verificada:
-   61/61 tests, cliente MCP probado contra fixture y contra codebase-memory-mcp
-   real (14 tools), mapa autocontenido con cero refs externas, canario presente,
-   degradación con nota visible, onboard 6/6). **Desviación de layout conocida:**
-   con `--root fw` el mapa no ve `<repo>/docs/DECISIONS_LOG.md` (el root de
-   datos del framework es `fw/`, la docs del repo vive arriba) — workaround
-   documentado: `FW_DATA_DIR=<data> fw graph-render --root <repo>`. Resolver
-   root canónico del framework = decisión pendiente de Justin.
-6. ✅ **COMPLETADA 2026-07-07** (commit a80f748, Cursor + fix del orquestador;
-   verificada en vivo: cita la lección SSE con contexto inyectado, eval_count
-   4-24 (think:false llegando), [revisar en T2] correcto en dominio crítico,
-   no-boost confirmado contra la DB (peso intacto tras consulta — HYBRIS H5
-   protegida). Review registrada: flags booleanos consumían el positional
-   siguiente (`icaro --json "pregunta"` fallaba) — corregido con BOOLEAN_FLAGS
-   y separador `--` en parseArgs. Muestra H4 iniciada (5/7).
-7. **`fw prod-unlock`** — doble confirmación para producción. Spec: `SPEC_SECURITY.md` §4.
-8. **Captura automática de tokens/costo** desde transcripts de Claude Code.
-   Spec: `SPEC_DATA_LAYER.md` §6.
-9. **`fw sleep`** (ciclo nocturno vía Task Scheduler), `fw tier-report`,
-   `fw providers refresh`. Specs: `SPEC_DATA_LAYER.md` §4, `SPEC_MODEL_ROUTING.md` §3-4.
+## Hallazgos de las verificaciones independientes (por qué el patrón importa)
+
+Dos defectos reales que el reporte del ejecutor no mencionó y la verificación sí
+encontró — la razón de ser del patrón "revisor ≠ implementador" (HiveMind H2):
+
+1. **Flags booleanos consumían el positional siguiente**: `icaro --json
+   "pregunta"` fallaba con "pregunta requerida". Fix: `BOOLEAN_FLAGS` +
+   separador `--` en `parseArgs` (fw.mjs). Registrado como review en `fw.db`.
+2. **Desviación de layout root-fw vs docs-repo** (tarea 5): resuelta con
+   [ARCH-04], decisión de Justin, no improvisada por el ejecutor.
+
+## HYBRIS — estado de las hipótesis
+
+- **H4** (Ícaro mantiene exactitud con think:false): n=7, 5 aciertos. Una
+  falla real anotada (clasificación con etiqueta cerrada → respondió texto
+  libre). Seguir muestreando hasta n=20.
+- **H5** (use_boost infla scores de verificación): confirmada como diseño
+  correcto — `lessons_used` de Ícaro usa `noBoost:true`, verificado contra la
+  DB (peso idéntico antes/después de una consulta de Ícaro).
+- H1, H2, H3: sin datos aún — requieren uso real sostenido (el piloto).
 
 ## Reglas para trabajar en este repo (vinculantes)
 
-- **`docs/DECISIONS_LOG.md` de este repo es vinculante** — 7 decisiones CERRADAS
-  (cero deps, Windows-first, fw.db único store, estructura modular, defaults+
-  overrides, think:false, evidencia para cambiar parámetros). Leerlo antes de
-  tocar código.
-- **Las specs son la fuente de verdad del diseño.** Si al implementar descubres
-  que una spec está mal o incompleta: NO improvises — anota el conflicto en la
-  spec (sección "Desviaciones encontradas") y decide con Justin. Si crees que un
-  umbral está mal: hipótesis en `HYBRIS.md`, no un cambio silencioso.
-- **Verificación mecánica antes de cada commit:** `node --check` de cada archivo
-  tocado + `node --test fw/test/*.test.mjs` (glob explícito — en Node 24/Windows la forma con directorio falla) en verde + correr el comando nuevo en vivo +
-  greps de confirmación. "Se ve bien" no cuenta.
-- **Cero dependencias en `fw/`** — solo Node stdlib (`node:sqlite`, `fetch`,
-  `child_process`, `node:test`). Decisión CERRADA [ARCH-02].
-- **Contrato del CLI** (`docs/SPEC_CLI_CONTRACT.md`): todo comando soporta
-  `--json` y `--root`, exit codes estables (0/1/2/3/4), parámetros solo desde
-  `defaults.json`+overrides — nunca números mágicos inline.
-- **Scripts `.ps1` en ASCII puro** en su propio código (PowerShell 5.1 corrompe
-  UTF-8 sin BOM al parsear) — el contenido generado sí va en español correcto
-  con `-Encoding UTF8` explícito. Bug real encontrado 2026-07-07.
-- **Español UTF-8 en todo lo demás** — jamás corromper tildes/ñ.
-- **Un commit por unidad verificable**, mensaje descriptivo de qué y por qué.
-- Deudas del workspace (fuera de este repo, no bloquean): fuente de `engram.exe`
-  sin versionar; AGENTS.md desviados en Aiva/Engram/NexoPos pendientes de
-  regenerar con `sync-agents.ps1`.
+- **`docs/DECISIONS_LOG.md`** — 8 decisiones CERRADAS (cero deps, Windows-first,
+  fw.db único store, estructura modular, defaults+overrides, think:false,
+  evidencia para cambiar parámetros, root=repo). Leerlo antes de tocar código.
+- **Las specs son la fuente de verdad del diseño.** Ambigüedad → anotar y
+  preguntar, no improvisar. Umbral dudoso → hipótesis en `HYBRIS.md`.
+- **Verificación mecánica antes de cada commit:** `node --check` de cada
+  archivo tocado + `node --test fw/test/*.test.mjs` en verde + comando nuevo
+  en vivo + greps de confirmación.
+- **Cero dependencias en `fw/`** [ARCH-02] — solo Node stdlib.
+- **Contrato del CLI** (`docs/SPEC_CLI_CONTRACT.md`): `--json`, `--root`, exit
+  codes 0/1/2/3/4, parámetros solo desde `defaults.json`+overrides.
+- **Scripts `.ps1` en ASCII puro** en su propio código.
+- **Español UTF-8** en todo — jamás corromper tildes/ñ.
+- **`fw sleep` modifica datos (dedup/decay)** — SIEMPRE `--dry-run` primero;
+  la primera corrida real de cualquier cambio a `sleep.mjs` la hace el
+  orquestador, con export/backup previo.
+- Deudas del workspace (fuera de este repo): fuente de `engram.exe` sin
+  versionar; AGENTS.md desviados en Aiva/Engram/NexoPos.
 
 ## Cómo verificar que tu entorno sirve
 
 ```
-node --version                     # >= 22.5 (idealmente 24)
-node fw/fw.mjs status --root fw    # debe listar 8 lecciones
-node --test fw/test/*.test.mjs     # 19/19 en verde
+node --version                 # >= 22.5 (idealmente 24)
+node fw/fw.mjs status          # 8 lecciones, sin --root
+node --test fw/test/*.test.mjs # 100/100 en verde
 curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
 ```
+
+## Qué sigue — ya no es construir el CLI, es usarlo
+
+1. **Piloto en Engram** (`ADOPTION.md` Fase B): `fw onboard` en
+   `Sistemas/Engram`, 2 semanas de telemetría real, al menos 1 intervención
+   de `tier-report`/`sleep` documentada como útil.
+2. **Registrar `fw sleep` en Task Scheduler de verdad**
+   (`scripts/register-sleep-task.ps1`, validado en sintaxis, no ejecutado
+   aún — decisión de Justin, no del ejecutor).
+3. **Rellenar `prices_per_M_usd`** en `fw/models.json` con precios reales
+   (hoy solo GLM-5.2 tiene precio; Claude/Codex están en `null` a propósito).
+4. **`fw providers refresh`** (`SPEC_MODEL_ROUTING.md` §3) — no implementado,
+   baja prioridad hasta que haya más de un proveedor activo en uso real.
+5. Rollout a los demás proyectos (Aiva → NexoContable → Nexopos → Propiedad
+   Moderna) solo después de que el piloto en Engram dé veredicto.
