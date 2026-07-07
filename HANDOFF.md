@@ -1,0 +1,76 @@
+# HANDOFF — Estado del proyecto y cómo continuar
+
+> Actualizado: 2026-07-07. Escrito para que cualquier agente (Cursor, Codex,
+> Claude Code, humano) pueda continuar sin contexto previo. Repo:
+> https://github.com/andrewcorpdesing-coder/Dedalo
+
+## Qué es esto
+
+**Dédalo** — framework personal de trabajo con agentes IA, destilado de una
+auditoría completa del workspace de Justin (2026-07-06): Aiva (spec-dev), Engram
+(workflow 7 etapas, INCIDENT_LOG), NexoContable, HiveMind (multi-agente, 321
+tests, EXPERIMENT_LOG) y Anima (FEP/homeostasis). Leer `ARCHITECTURE.md` primero
+— las 3 capas (proceso, memoria, regulación) y la convención de nombres (Ícaro,
+Cetro, Trono, Hybris).
+
+## Estado: qué está CONSTRUIDO y probado en vivo
+
+| Pieza | Evidencia |
+|---|---|
+| `fw/fw.mjs` — CLI cero dependencias (Node ≥22.5, `node:sqlite`) | Todos sus comandos corridos en vivo en la máquina de Justin |
+| Lecciones con embeddings (EmbeddingGemma vía Ollama, 256 dims MRL) | Búsqueda semántica probada en español: query "streaming de chat" → constraint de SSE/Coolify con score 0.63 sin keywords compartidas |
+| `fw gpu-detect` | Corrido real: RTX 4050 6GB → `gemma4:e2b`, `fits_fully_in_vram:false` |
+| `fw config telemetry` / `task-start` / `task-close` / `review-add` / `status` / `lesson-add` / `lessons-search` / `embed-pending` | Probados |
+| `scripts/init-project.ps1` + `scripts/sync-agents.ps1` (genera AGENTS.md + `.cursor/rules/framework.mdc` + GEMINI.md desde CLAUDE.md) | Probados end-to-end contra proyecto de prueba; tildes verificadas intactas |
+| Benchmark de `gemma4:e2b` como advisor local (Ícaro) | 44-56 tok/s; bueno en clasificar/razonar corto/resumir; falla extracción multi-campo; **regla dura: `think:false` en toda llamada** (408→6 tokens) |
+
+`fw.db` actual tiene 6 lecciones semilla reales y 1 fila de telemetría de demo.
+
+## Qué está ESPECIFICADO pero NO implementado (el trabajo pendiente)
+
+En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
+
+1. **Migración de DBs fuera de OneDrive** — `fw.mjs` hoy escribe `.framework/fw.db`
+   dentro del repo (= dentro de OneDrive, riesgo de corrupción SQLite). Debe
+   resolver `FW_DATA_DIR` → `config.json` → `%LOCALAPPDATA%\fw\<slug>`.
+   Spec: `docs/SPEC_DATA_LAYER.md` §1.
+2. **`fw doctor`** — preflight con degradación explícita. Spec: `SPEC_ONBOARDING.md` §0.
+3. **`fw export` / `fw rebuild`** — JSONL sin embeddings versionado en git ↔
+   reconstrucción local. Spec: `SPEC_DATA_LAYER.md` §5.
+4. **`fw onboard`** — la ceremonia completa, 4 escenarios auto-detectados, con
+   transcript exacto esperado. Spec: `SPEC_ONBOARDING.md` (leerla entera).
+5. **Cliente MCP stdio embebido** (`fw/mcp-client.mjs`, ~60-80 líneas JSON-RPC) +
+   **`fw graph-render`** (mapa HTML autocontenido). Spec: `SPEC_MEMORY_GRAPH.md`.
+6. **`fw icaro`** — advisor local con personalidad caveman adaptada, `think:false`
+   obligatorio. Spec: `SPEC_MASCOT.md`.
+7. **`fw prod-unlock`** — doble confirmación para producción. Spec: `SPEC_SECURITY.md` §4.
+8. **Captura automática de tokens/costo** desde transcripts de Claude Code.
+   Spec: `SPEC_DATA_LAYER.md` §6.
+9. **`fw sleep`** (ciclo nocturno vía Task Scheduler), `fw tier-report`,
+   `fw providers refresh`. Specs: `SPEC_DATA_LAYER.md` §4, `SPEC_MODEL_ROUTING.md` §3-4.
+
+## Reglas para trabajar en este repo (vinculantes)
+
+- **Las specs son la fuente de verdad del diseño.** Si al implementar descubres
+  que una spec está mal o incompleta: NO improvises — anota el conflicto en la
+  spec (sección "Desviaciones encontradas") y decide con Justin.
+- **Verificación mecánica antes de cada commit:** `node --check fw/fw.mjs` +
+  correr el comando nuevo en vivo + greps de confirmación. "Se ve bien" no cuenta.
+- **Cero dependencias en `fw/`** — solo Node stdlib (`node:sqlite`, `fetch`,
+  `child_process`). Es una decisión CERRADA (portabilidad).
+- **Scripts `.ps1` en ASCII puro** en su propio código (PowerShell 5.1 corrompe
+  UTF-8 sin BOM al parsear) — el contenido generado sí va en español correcto
+  con `-Encoding UTF8` explícito. Bug real encontrado 2026-07-07.
+- **Español UTF-8 en todo lo demás** — jamás corromper tildes/ñ.
+- **Un commit por unidad verificable**, mensaje descriptivo de qué y por qué.
+- Deudas del workspace (fuera de este repo, no bloquean): fuente de `engram.exe`
+  sin versionar; AGENTS.md desviados en Aiva/Engram/NexoPos pendientes de
+  regenerar con `sync-agents.ps1`.
+
+## Cómo verificar que tu entorno sirve
+
+```
+node --version          # >= 22.5 (idealmente 24)
+node fw/fw.mjs status   # debe listar 6 lecciones
+curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
+```
