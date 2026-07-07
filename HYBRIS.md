@@ -43,6 +43,21 @@ las 2 tareas de verificación se eligieron deliberadamente sobre archivos
 LIMPIOS (fuera del diff) para no juzgar ni interferir con ese refactor a
 medias.
 
+## Puente a sesión 2 (Cursor) — bug de BOM encontrado y corregido
+
+Al preparar sesión 2, `sync-agents.ps1` sobre el CLAUDE.md real de Engram
+(720 líneas, no el fixture de prueba pequeño) reveló: `Out-File -Encoding
+utf8` en PowerShell 5.1 **siempre agrega BOM**, mientras `CLAUDE.md` fuente
+no lo tiene — inconsistencia real, aunque el contenido en sí NO estaba
+corrupto (falsa alarma inicial de un `grep` de bash sin locale UTF-8;
+verificado con Node que el texto tildado era idéntico byte a byte en las
+partes que importan). Fix: helper `Write-Utf8NoBom` con
+`[System.IO.File]::WriteAllText` + `UTF8Encoding($false)` en `init-project.ps1`
+y `sync-agents.ps1` (PowerShell 5.1 no soporta `-Encoding utf8NoBOM`,
+confirmado). Re-verificado con `file` (ya no reporta "with BOM") y Node
+(tildes idénticas, sin BOM). 100/100 tests de `fw` siguen en verde (cambio
+ajeno al CLI, solo scripts).
+
 ---
 
 ## Hipótesis abiertas (v1 — definidas 2026-07-07, sin datos aún)
