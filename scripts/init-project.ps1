@@ -1,4 +1,7 @@
-# init-project.ps1 — Instala el framework en un proyecto.
+# init-project.ps1 - Instala el framework en un proyecto.
+# NOTA: este script se mantiene en ASCII puro (sin tildes/rayas) porque
+# PowerShell 5.1 mal-interpreta UTF-8 sin BOM al parsear .ps1 como codigo.
+# El contenido generado (templates) si usa espanol correcto via -Encoding UTF8.
 # Uso: .\init-project.ps1 -ProjectPath "C:\...\MiProyecto"
 param(
     [Parameter(Mandatory = $true)][string]$ProjectPath
@@ -23,7 +26,7 @@ $copies = @{
 foreach ($src in $copies.Keys) {
     $dst = Join-Path $ProjectPath $copies[$src]
     if (-not (Test-Path $dst)) {
-        (Get-Content (Join-Path $fw $src) -Raw).Replace("[PROYECTO]", $name) |
+        (Get-Content (Join-Path $fw $src) -Raw -Encoding UTF8).Replace("[PROYECTO]", $name) |
             Out-File $dst -Encoding utf8
         Write-Host "  + $($copies[$src])"
     } else { Write-Host "  = $($copies[$src]) (ya existe, no tocado)" }
@@ -32,21 +35,21 @@ foreach ($src in $copies.Keys) {
 # 3. CLAUDE.md base solo si no existe
 $claude = Join-Path $ProjectPath "CLAUDE.md"
 if (-not (Test-Path $claude)) {
-    (Get-Content (Join-Path $fw "templates\CLAUDE.base.md") -Raw).Replace("[PROYECTO]", $name) |
+    (Get-Content (Join-Path $fw "templates\CLAUDE.base.md") -Raw -Encoding UTF8).Replace("[PROYECTO]", $name) |
         Out-File $claude -Encoding utf8
     Write-Host "  + CLAUDE.md"
-} else { Write-Host "  = CLAUDE.md ya existe — fusionar a mano las secciones del framework" }
+} else { Write-Host "  = CLAUDE.md ya existe (fusionar a mano las secciones del framework)" }
 
 # 4. .mcp.json con ruta .engram del proyecto
 $mcp = Join-Path $ProjectPath ".mcp.json"
 if (-not (Test-Path $mcp)) {
     $projFwd = $ProjectPath.Replace("\", "/")
-    (Get-Content (Join-Path $fw "templates\mcp.base.json") -Raw).Replace("__PROJECT_PATH__", $projFwd) |
+    (Get-Content (Join-Path $fw "templates\mcp.base.json") -Raw -Encoding UTF8).Replace("__PROJECT_PATH__", $projFwd) |
         Out-File $mcp -Encoding utf8
     Write-Host "  + .mcp.json"
 } else { Write-Host "  = .mcp.json ya existe, no tocado" }
 
-# 5. Skills (copia — actualizar re-ejecutando este script)
+# 5. Skills (copia - actualizar re-ejecutando este script)
 foreach ($s in @("flow", "module-audit", "spec-dev")) {
     $dst = Join-Path $ProjectPath ".claude\skills\$s"
     New-Item -ItemType Directory -Force $dst | Out-Null
@@ -54,8 +57,8 @@ foreach ($s in @("flow", "module-audit", "spec-dev")) {
 }
 Write-Host "  + skills: flow, module-audit, spec-dev"
 
-# 6. Telemetría
+# 6. Telemetria
 $tel = Join-Path $ProjectPath ".framework\telemetry.jsonl"
 if (-not (Test-Path $tel)) { New-Item -ItemType File $tel | Out-Null; Write-Host "  + .framework\telemetry.jsonl" }
 
-Write-Host "`nDédalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""
+Write-Host "`nDedalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""

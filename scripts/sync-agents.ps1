@@ -1,6 +1,8 @@
-# sync-agents.ps1 — Genera AGENTS.md, .cursor/rules/framework.mdc y GEMINI.md desde CLAUDE.md.
-# Evita el anti-patrón detectado en la auditoría 2026-07-06: entrypoints que derivan.
-# CLAUDE.md es la única fuente editable a mano — los demás se regeneran siempre.
+# sync-agents.ps1 - Genera AGENTS.md, .cursor/rules/framework.mdc y GEMINI.md desde CLAUDE.md.
+# Evita el anti-patron detectado en la auditoria 2026-07-06: entrypoints que derivan.
+# CLAUDE.md es la unica fuente editable a mano - los demas se regeneran siempre.
+# NOTA: este script se mantiene en ASCII puro (sin tildes/rayas) porque
+# PowerShell 5.1 mal-interpreta UTF-8 sin BOM al parsear .ps1 como codigo.
 # Uso: .\sync-agents.ps1 -ProjectPath "C:\...\MiProyecto"
 param(
     [Parameter(Mandatory = $true)][string]$ProjectPath
@@ -9,7 +11,7 @@ param(
 $claude = Join-Path $ProjectPath "CLAUDE.md"
 if (-not (Test-Path $claude)) { Write-Error "No hay CLAUDE.md en $ProjectPath"; exit 1 }
 
-$content = Get-Content $claude -Raw
+$content = Get-Content $claude -Raw -Encoding UTF8
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm'
 
 # --- AGENTS.md (Codex CLI, opencode, Antigravity, claude -p) ---
@@ -19,7 +21,7 @@ $agentsHeader = @"
 
 # AGENTS.md
 
-> Antes de commitear: ``npx tsc --noEmit`` + tests del área afectada, desde la app afectada.
+> Antes de commitear: ``npx tsc --noEmit`` + tests del area afectada, desde la app afectada.
 > Prompts delegados: seguir docs/codex-prompts/TEMPLATE.md. Protocolo de error: 3 intentos y detenerse.
 
 "@
@@ -31,7 +33,7 @@ $cursorDir = Join-Path $ProjectPath ".cursor\rules"
 New-Item -ItemType Directory -Force $cursorDir | Out-Null
 $cursorHeader = @"
 ---
-description: Reglas de Dédalo — GENERADO desde CLAUDE.md por sync-agents.ps1 el $stamp. NO EDITAR A MANO.
+description: Reglas de Dedalo - GENERADO desde CLAUDE.md por sync-agents.ps1 el $stamp. NO EDITAR A MANO.
 alwaysApply: true
 ---
 
