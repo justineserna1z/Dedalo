@@ -7,6 +7,22 @@
 
 ---
 
+### [ARCH-04] El root canónico del framework es el repo entero, con .mcp.json propio
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** La DB del framework nació con `--root fw` mientras el DECISIONS_LOG/HYBRIS viven en `<repo>/docs/` — el mapa de graph-render salía parcial y cada comando necesitaba `--root fw` como excepción (desviación detectada en tarea 5b).
+
+**Decisión (Justin):** El proyecto Dédalo es el repo entero. `--root` por defecto (cwd en la raíz del repo) resuelve la DB, docs y export. El repo lleva `.mcp.json` propio con `codebase-memory-mcp` para que el mapa incluya nodos de código.
+
+**Implicaciones:**
+- `<repo>/.framework/config.json` apunta `data_dir` a la DB existente (se reutiliza, no se re-migra); `fw/.framework/` se elimina.
+- El export vive en `<repo>/docs/export/` (se mueve el snapshot).
+- `.framework/` a nivel repo va a `.gitignore` (config local por máquina).
+- Todos los comandos y prompts futuros usan la raíz del repo como cwd, sin `--root fw`.
+
+---
+
 ### [PROCESS-03] Cambios de parámetros solo con evidencia (SPRT simplificado)
 
 **Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** PROCESS
