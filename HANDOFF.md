@@ -49,8 +49,11 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
    export→rebuild en tmpdir con 8 lecciones re-embebidas y canario presente,
    cero fugas de embeddings al JSONL, DB real intacta, snapshot versionado en
    `fw/docs/export/`).
-4. **`fw onboard`** — la ceremonia completa, 4 escenarios auto-detectados, con
-   transcript exacto esperado. Spec: `SPEC_ONBOARDING.md` (leerla entera).
+4. ✅ **COMPLETADA 2026-07-07** (commit 1aa7ee8, Cursor; verificada en vivo:
+   escenario B end-to-end con tildes intactas, DB fuera del repo con slug
+   propio, idempotente, `--verify` exit 0, `--json` puro; exit 2 esperado
+   mientras el paso del mapa sea stub — se enchufa en la tarea 5 sustituyendo
+   `formatMapStub()`; incluyó fix de parseArgs para flags booleanos).
 5. **Cliente MCP stdio embebido** (`fw/mcp-client.mjs`, ~60-80 líneas JSON-RPC) +
    **`fw graph-render`** (mapa HTML autocontenido). Spec: `SPEC_MEMORY_GRAPH.md`.
 6. **`fw icaro`** — advisor local con personalidad caveman adaptada, `think:false`
