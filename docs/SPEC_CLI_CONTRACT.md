@@ -71,13 +71,14 @@ actual y documenta la clave — no lo dejes inline.
 
 ## 6. Tests (`node:test`, cero dependencias)
 
-- `fw/test/*.test.mjs`, corridos con `node --test fw/test/`.
+- `fw/test/*.test.mjs`, corridos con `node --test fw/test/*.test.mjs` (glob explícito — en Node 24/Windows la forma con directorio falla).
 - Cada módulo de `lib/` tiene al menos: 1 test del camino feliz, 1 de degradación
   (sin Ollama / sin GPU / DB vacía).
 - Los tests usan una DB temporal (`FW_DATA_DIR` a un tmpdir) — jamás tocan la DB
   real del repo ni la de un proyecto.
-- **Gate de commit para fw/:** `node --check` de cada archivo tocado + `node --test
-  fw/test/` en verde + el comando nuevo ejecutado en vivo una vez.
+- **Gate de commit para fw/:** `node --check` de cada archivo tocado +
+  `node --test fw/test/*.test.mjs` en verde + el comando nuevo ejecutado en
+  vivo una vez.
 
 ## 7. Compatibilidad
 

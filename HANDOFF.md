@@ -24,17 +24,20 @@ Cetro, Trono, Hybris).
 | `scripts/init-project.ps1` + `scripts/sync-agents.ps1` (genera AGENTS.md + `.cursor/rules/framework.mdc` + GEMINI.md desde CLAUDE.md) | Probados end-to-end contra proyecto de prueba; tildes verificadas intactas |
 | Benchmark de `gemma4:e2b` como advisor local (Ícaro) | 44-56 tok/s; bueno en clasificar/razonar corto/resumir; falla extracción multi-campo; **regla dura: `think:false` en toda llamada** (408→6 tokens) |
 
-`fw.db` actual tiene 6 lecciones semilla reales y 1 fila de telemetría de demo.
+`fw.db` actual (en `fw/.framework/`): 8 lecciones reales (incluida una firmada
+"Fable 5, despedida 2026-07-07" que sirve de canario — si una migración la
+pierde, se rompió la DB) y 2 filas de telemetría (demo + tarea 0).
 
 ## Qué está ESPECIFICADO pero NO implementado (el trabajo pendiente)
 
 En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
 
-0. **Refactorización modular + parámetros + tests** — `fw.mjs` pasa a dispatcher +
-   `fw/lib/*.mjs`; los umbrales hardcodeados migran a `fw/defaults.json` (ya
-   existe) vía `loadParams()`; harness `node --test fw/test/` con DB temporal.
-   **Esta tarea va PRIMERO** — todo lo demás se construye sobre esta estructura.
-   Spec: `docs/SPEC_CLI_CONTRACT.md` (leerla entera: exit codes, --json, flags).
+0. ✅ **COMPLETADA 2026-07-07** (commit 7815c7e, ejecutor: Cursor; verificada
+   independientemente por el orquestador: 19/19 tests, comportamiento intacto,
+   JSON puro válido). Refactorización modular: `fw.mjs` = dispatcher, lógica en
+   `fw/lib/` (db, embed, lessons, telemetry, gpu), `loadParams()` con merge
+   defaults→overrides→env, handlers que devuelven `{exitCode, human, json}`.
+   Spec: `docs/SPEC_CLI_CONTRACT.md`.
 1. **Migración de DBs fuera de OneDrive** — `fw.mjs` hoy escribe `.framework/fw.db`
    dentro del repo (= dentro de OneDrive, riesgo de corrupción SQLite). Debe
    resolver `FW_DATA_DIR` → `config.json` → `%LOCALAPPDATA%\fw\<slug>`.
@@ -65,7 +68,7 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
   spec (sección "Desviaciones encontradas") y decide con Justin. Si crees que un
   umbral está mal: hipótesis en `HYBRIS.md`, no un cambio silencioso.
 - **Verificación mecánica antes de cada commit:** `node --check` de cada archivo
-  tocado + `node --test fw/test/` en verde + correr el comando nuevo en vivo +
+  tocado + `node --test fw/test/*.test.mjs` (glob explícito — en Node 24/Windows la forma con directorio falla) en verde + correr el comando nuevo en vivo +
   greps de confirmación. "Se ve bien" no cuenta.
 - **Cero dependencias en `fw/`** — solo Node stdlib (`node:sqlite`, `fetch`,
   `child_process`, `node:test`). Decisión CERRADA [ARCH-02].
@@ -84,7 +87,8 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
 ## Cómo verificar que tu entorno sirve
 
 ```
-node --version          # >= 22.5 (idealmente 24)
-node fw/fw.mjs status   # debe listar 6 lecciones
+node --version                     # >= 22.5 (idealmente 24)
+node fw/fw.mjs status --root fw    # debe listar 8 lecciones
+node --test fw/test/*.test.mjs     # 19/19 en verde
 curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
 ```
