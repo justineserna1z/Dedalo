@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// fw — capa de datos de aprendizaje del Framework.
+// fw — capa de datos de aprendizaje de Dédalo.
 // Cero dependencias: node:sqlite (Node >= 22.5) + Ollama local para embeddings.
 // Fuente de verdad = markdown en git; esta DB es derivada y reconstruible.
 // Spec: docs/SPEC_DATA_LAYER.md
@@ -226,7 +226,7 @@ switch (cmd) {
     break;
   }
   default:
-    console.log(`fw — capa de datos del Framework
+    console.log(`fw — capa de datos de Dédalo
 uso:
   fw init
   fw gpu-detect                    detecta VRAM y elige variante Gemma4 local (models.json)

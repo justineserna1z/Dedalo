@@ -2,7 +2,7 @@
 
 > **Fuente única de instrucciones para agentes.** `AGENTS.md` se genera desde este
 > archivo con `scripts/sync-agents.ps1` — nunca editarlo a mano.
-> Este proyecto sigue el Framework (ver `Desktop/Framework/ARCHITECTURE.md`).
+> Este proyecto sigue Dédalo (ver `Desktop/Dedalo/ARCHITECTURE.md`).
 
 ## Proyecto
 
@@ -27,7 +27,7 @@ commit/push → verificar → documentar** (skill `flow`).
 - **Gate pre-commit:** typecheck en verde + greps de confirmación + prueba de
   comportamiento + tests del área.
 - Al cerrar cada tarea delegada, registrar la línea de telemetría en
-  `.framework/telemetry.jsonl` (formato en `Framework/regulation/SPEC_REGULATION.md`).
+  `.framework/telemetry.jsonl` (formato en `Dedalo/regulation/SPEC_REGULATION.md`).
 
 ## Escalera de delegación
 

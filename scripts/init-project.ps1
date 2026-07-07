@@ -58,4 +58,4 @@ Write-Host "  + skills: flow, module-audit, spec-dev"
 $tel = Join-Path $ProjectPath ".framework\telemetry.jsonl"
 if (-not (Test-Path $tel)) { New-Item -ItemType File $tel | Out-Null; Write-Host "  + .framework\telemetry.jsonl" }
 
-Write-Host "`nFramework instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""
+Write-Host "`nDédalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""

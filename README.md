@@ -1,9 +1,8 @@
-# Framework de trabajo con IA
+# Dédalo — framework de trabajo con IA
 
-> Nombre candidato: **Soberbia** (pendiente de confirmar — ver `ARCHITECTURE.md`
-> §Naming). Sistema replicable de trabajo con agentes, destilado de los proyectos
-> del workspace (Aiva, Engram, NexoContable, HiveMind, Anima).
-> Auditoría de origen: 2026-07-06.
+> Sistema replicable de trabajo con agentes, destilado de los proyectos del workspace
+> (Aiva, Engram, NexoContable, HiveMind, Anima). Ver `ARCHITECTURE.md` §Naming para
+> la convención de nombres (Ícaro, Cetro, Trono, Hybris). Auditoría de origen: 2026-07-06.
 
 ## Mapa
 
@@ -28,7 +27,7 @@
 ## Instalar en un proyecto
 
 ```powershell
-cd Framework\scripts
+cd Dedalo\scripts
 .\init-project.ps1 -ProjectPath "C:\Users\justi\OneDrive\Desktop\Desktop\MiProyecto"
 .\sync-agents.ps1  -ProjectPath "C:\Users\justi\OneDrive\Desktop\Desktop\MiProyecto"
 ```

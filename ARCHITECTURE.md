@@ -1,9 +1,9 @@
-# Arquitectura del Framework
+# Arquitectura de Dédalo
 
 > Sistema de trabajo con agentes de IA, replicable por proyecto.
 > Destilado de la auditoría del workspace (2026-07-06): Aiva spec-dev, Engram workflow,
 > NexoContable, HiveMind (EXPERIMENT_LOG) y la investigación FEP/homeostasis de Anima.
-> **Nombre del framework: pendiente** (decisión de Justin).
+> Nombre confirmado 2026-07-07: **Dédalo** (ver §Naming abajo).
 
 ---
 
@@ -218,23 +218,24 @@ Tarea nueva
     ├── specs/ · DECISIONS_LOG.md · INCIDENT_LOG.md · codex-prompts/
 ```
 
-## Naming (pendiente de confirmar)
+## Naming — CONFIRMADO 2026-07-07
 
-Candidato: **Soberbia**. Connotación deliberadamente ambivalente en español
-(arrogancia/hubris) — coherente con la ambición de "liderar la frontera" siempre
-que la regulación (Capa 3) exista precisamente para contenerla. Convención
-propuesta para nombrar piezas internas con el mismo campo léxico, no como broma
-sino como recordatorio funcional:
+**Dédalo** es el nombre del framework. El arquitecto/artesano griego que construye
+las alas — la narrativa exacta del sistema: Dédalo **construye y equipa** a los
+agentes (specs, memoria, herramientas); su hijo **Ícaro** es quien vuela y quien
+puede excederse, así que es también el nombre de la capa de regulación *y* de la
+mascota/mini-advisor local (`docs/SPEC_MASCOT.md`) — el mismo personaje en dos
+capas: el motor que frena, y la cara con la que el usuario conversa sobre ese freno.
 
 | Nombre interno | Pieza | Por qué |
 |---|---|---|
-| **Ícaro** | La capa de regulación (índice F, backpressure) | Existe para frenar el vuelo antes de que se queme — el chequeo a la propia soberbia |
+| **Ícaro** | Capa de regulación (índice F, backpressure) **y** mascota local (gemma4:e2b) | El hijo que vuela y que hay que frenar antes de que se queme — motor y personaje son el mismo concepto |
 | **Cetro** | El CLI (`fw`) | La herramienta de mando del orquestador |
 | **Trono** | `CLAUDE.md` / fuente única de instrucciones | De ahí se gobierna todo lo demás |
-| **Hybris** (o `EXPERIMENT_LOG.md`) | El log de experimentos que falsifica hipótesis propias | Autocrítica explícita — la soberbia que se audita a sí misma |
+| **Hybris** | `EXPERIMENT_LOG.md` | Autocrítica explícita — el framework audita su propia soberbia |
 
-No se renombra nada todavía — carpeta y commits siguen como `Framework` hasta
-confirmación explícita, para no reescribir historia de git sin necesidad.
+Carpeta renombrada `Framework/` → `Dedalo/` (historia de git conservada vía
+`Rename-Item`, sin reescribir commits).
 
 ## Roadmap
 
