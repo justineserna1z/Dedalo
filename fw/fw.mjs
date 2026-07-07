@@ -9,6 +9,8 @@ import { lessonAdd, lessonsSearch, embedPending } from './lib/lessons.mjs';
 import { configCmd, taskStart, taskClose, reviewAdd, status } from './lib/telemetry.mjs';
 import { gpuDetect } from './lib/gpu.mjs';
 import { migrate } from './lib/migrate.mjs';
+import { doctor } from './lib/doctor.mjs';
+import { exportCmd, rebuildCmd } from './lib/export.mjs';
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -42,6 +44,9 @@ uso:
   fw review-add --task 3 --severidad critica --categoria tenant-leak "detalle"
   fw status
   fw migrate                       mueve fw.db legacy de .framework/ a %LOCALAPPDATA%\\fw\\<slug>
+  fw doctor                        preflight del entorno (Node, Git, Ollama, GPU…)
+  fw export                        vuelca fw.db a docs/export/*.jsonl (sin embeddings)
+  fw rebuild [--force]             reconstruye fw.db desde docs/export/
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -68,7 +73,7 @@ async function main() {
     return;
   }
 
-  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status']);
+  const dbCommands = new Set(['lesson-add', 'lessons-search', 'embed-pending', 'task-close', 'review-add', 'status', 'export']);
   let db = null;
   try {
     if (dbCommands.has(cmd)) db = openDb(params);
@@ -120,6 +125,18 @@ async function main() {
       }
       case 'migrate': {
         emit(migrate(root), flags);
+        break;
+      }
+      case 'doctor': {
+        emit(await doctor(root, params), flags);
+        break;
+      }
+      case 'export': {
+        emit(await exportCmd(root, params, db), flags);
+        break;
+      }
+      case 'rebuild': {
+        emit(await rebuildCmd(root, params, { force: Boolean(flags.force) }), flags);
         break;
       }
       default: {

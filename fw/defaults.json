@@ -41,5 +41,12 @@
   },
   "evidence": {
     "min_cases_param_change": 10
+  },
+  "doctor": {
+    "ollama_timeout_ms": 3000,
+    "pull_timeout_ms": 300000
+  },
+  "export": {
+    "dir": "docs/export"
   }
 }
