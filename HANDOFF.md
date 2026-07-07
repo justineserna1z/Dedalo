@@ -54,8 +54,14 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
    propio, idempotente, `--verify` exit 0, `--json` puro; exit 2 esperado
    mientras el paso del mapa sea stub — se enchufa en la tarea 5 sustituyendo
    `formatMapStub()`; incluyó fix de parseArgs para flags booleanos).
-5. **Cliente MCP stdio embebido** (`fw/mcp-client.mjs`, ~60-80 líneas JSON-RPC) +
-   **`fw graph-render`** (mapa HTML autocontenido). Spec: `SPEC_MEMORY_GRAPH.md`.
+5. ✅ **COMPLETADA 2026-07-07** (commits a0551b1 + 0c764ac, Cursor; verificada:
+   61/61 tests, cliente MCP probado contra fixture y contra codebase-memory-mcp
+   real (14 tools), mapa autocontenido con cero refs externas, canario presente,
+   degradación con nota visible, onboard 6/6). **Desviación de layout conocida:**
+   con `--root fw` el mapa no ve `<repo>/docs/DECISIONS_LOG.md` (el root de
+   datos del framework es `fw/`, la docs del repo vive arriba) — workaround
+   documentado: `FW_DATA_DIR=<data> fw graph-render --root <repo>`. Resolver
+   root canónico del framework = decisión pendiente de Justin.
 6. **`fw icaro`** — advisor local con personalidad caveman adaptada, `think:false`
    obligatorio. Spec: `SPEC_MASCOT.md`.
 7. **`fw prod-unlock`** — doble confirmación para producción. Spec: `SPEC_SECURITY.md` §4.

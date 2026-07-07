@@ -1,2 +1,4 @@
 .framework/
 node_modules/
+docs/.framework/
+fw/docs/.framework/
