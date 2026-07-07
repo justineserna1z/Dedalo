@@ -51,5 +51,14 @@
   },
   "onboard": {
     "readline_timeout_ms": 120000
+  },
+  "mcp": {
+    "connect_timeout_ms": 10000,
+    "call_timeout_ms": 30000,
+    "kill_timeout_ms": 2000
+  },
+  "graph": {
+    "force_iterations": 80,
+    "map_max_age_days": 7
   }
 }
