@@ -43,9 +43,12 @@ En orden recomendado de implementación (razones en `ADOPTION.md` Fase A):
    `%LOCALAPPDATA%\fw\fw-e5133689\fw.db` con integrity_check ok, canario
    presente, legacy eliminada, migrate idempotente). Resolución:
    `FW_DATA_DIR` → `config.json data_dir` → `%LOCALAPPDATA%\fw\<slug>`.
-2. **`fw doctor`** — preflight con degradación explícita. Spec: `SPEC_ONBOARDING.md` §0.
-3. **`fw export` / `fw rebuild`** — JSONL sin embeddings versionado en git ↔
-   reconstrucción local. Spec: `SPEC_DATA_LAYER.md` §5.
+2. ✅ **COMPLETADA 2026-07-07** (commit 2ea543f, Cursor; verificada: 35/35 tests,
+   `doctor` 6/6 en vivo con exit 0, JSON puro, chequeos inyectables).
+3. ✅ **COMPLETADA 2026-07-07** (commit dd9c955, Cursor; verificada: round-trip
+   export→rebuild en tmpdir con 8 lecciones re-embebidas y canario presente,
+   cero fugas de embeddings al JSONL, DB real intacta, snapshot versionado en
+   `fw/docs/export/`).
 4. **`fw onboard`** — la ceremonia completa, 4 escenarios auto-detectados, con
    transcript exacto esperado. Spec: `SPEC_ONBOARDING.md` (leerla entera).
 5. **Cliente MCP stdio embebido** (`fw/mcp-client.mjs`, ~60-80 líneas JSON-RPC) +
