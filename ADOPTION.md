@@ -68,20 +68,29 @@
 3. **opencode**: mismo repo, mismo chequeo de `AGENTS.md`. Confirmar que ve
    las lecciones de las 2 sesiones anteriores. 1 tarea real.
 
-### Criterios de aprobación (checklist binario, se marca el mismo día)
+### Criterios de aprobación — CERRADA 2026-07-07, 6/6
 
-- [ ] `fw onboard` completó sin errores fatales en los 3 editores (exit 0 o 2, nunca 3).
-- [ ] Una lección guardada en un editor apareció en `lessons-search` desde otro.
-- [ ] Al menos 5 tareas reales cerradas con `fw task-close` (no de juguete).
-- [ ] `fw status` al final muestra las 3 sesiones sin corrupción de datos
-      (`integrity_check` limpio).
-- [ ] Al menos 1 fricción de "editor distinto" documentada (grande o
-      pequeña — un README no la revela hasta que se usa de verdad).
-- [ ] Veredicto explícito: ¿el mecanismo cruza editores como prometía la
-      Capa 1 de portabilidad, o hay que ajustar `sync-agents.ps1`?
+- [x] `fw onboard` completó sin errores fatales en los 3 editores (exit 0 o 2, nunca 3).
+- [x] Una lección guardada en un editor apareció en `lessons-search` desde otro
+      — de hecho en LOS DOS otros (Cursor 0.510/0.534, opencode 0.558).
+- [x] Al menos 5 tareas reales cerradas con `fw task-close` — exactamente 5
+      (2 Claude Code + 2 Cursor + 1 opencode), no de juguete.
+- [x] `fw status` al final muestra las 3 sesiones sin corrupción de datos —
+      `integrity_check: ok`, 5 tareas, 1 lección, 3 modelos distintos
+      (`fable-5`, `composer-2.5-fast`, `nvidia-deepseek-v4-flash`).
+- [x] 3 fricciones reales documentadas (no solo 1): GPU duplicado en onboard
+      (código, corregido), CLAUDE.md nunca fusionado (proceso, corregido),
+      credencial de opencode expirada + timeout corto (infraestructura,
+      documentada — no requiere cambio de diseño).
+- [x] **Veredicto: el mecanismo cruza los 3 editores tal como prometía la
+      Capa 1 de portabilidad.** Misma `fw.db`, mismo repo, lecciones y
+      telemetría compartidas sin fricción de datos en ningún caso. Las
+      fricciones encontradas fueron de instalación/infraestructura, no del
+      diseño de memoria compartida en sí — no se requiere ajustar
+      `sync-agents.ps1` más allá de los fixes ya aplicados (BOM, fusión de
+      CLAUDE.md, escalera de delegación).
 
-**Si los 6 puntos se cumplen → pasar a Fase B2 sin más ceremonia.**
-**Si algo falla → arreglar ese punto puntual antes de escalar, no todo el diseño.**
+Detalle completo de las 3 sesiones en `HYBRIS.md`. **6/6 → pasa a Fase B2.**
 
 ## Fase B2 — Piloto extendido (NexoContable, orgánico, sin fecha de corte)
 

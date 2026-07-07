@@ -88,6 +88,52 @@ comprobé línea por línea contra el código real — ambas exactas. `fw.db`
 acumula telemetría de 2 modelos distintos (`fable-5`, `composer-2.5-fast`)
 sin conflicto ni corrupción.
 
+## Sesión 3 de validación cruzada (Engram, opencode) — 2026-07-07
+
+Cierra el checklist de `ADOPTION.md` Fase B: 3/3 editores. Camino accidentado,
+con hallazgos reales de infraestructura (no de Dédalo):
+
+**Intento 1 (modelo default de opencode):** colgado ~15 min sin producir
+ninguna línea de output; proceso vivo pero mudo. Terminado manualmente.
+
+**Diagnóstico:** `opencode providers list` mostró solo 2 credenciales
+configuradas en esta máquina — Nvidia y Kimi For Coding. Un intento
+explícito con `kimi-for-coding/k2p7` devolvió inmediatamente
+`401 APIError: "The API Key appears to be invalid or may have expired"`
+contra `api.kimi.com`. Conclusión razonable: el modelo default del intento 1
+probablemente enrutó también a Kimi y se quedó reintentando en silencio en
+vez de reportar el error rápido — comportamiento de la CLI de opencode, no
+de Dédalo.
+
+**Intento 2 (`nvidia/deepseek-ai/deepseek-v4-flash`, único proveedor con
+credencial válida):** funcionó. Se le dio un timeout externo de 90s que
+resultó insuficiente — el proceso murió justo antes de escribir su
+respuesta final en texto (4 tool calls completados: `read` sobre
+`api.ts`, `fw status`, `fw lessons-search`, `fw task-close` — solo faltó
+el resumen en lenguaje natural).
+
+**Verificación independiente (no depende del self-report del agente,
+inspeccioné los eventos JSON del stream + estado real):**
+- `git status --short` en Engram: 98 archivos antes, 98 después — cero
+  escritura, ninguna herramienta de edición fue invocada (solo `read` y
+  `bash` de solo lectura).
+- `fw status` confirma la tarea de opencode persistida en `fw.db` con
+  modelo `nvidia-deepseek-v4-flash` — **tercer modelo distinto** conviviendo
+  en la misma base sin conflicto (Cursor `composer-2.5-fast`, Claude Code
+  `fable-5`, ahora opencode).
+- `lessons-search` desde opencode encontró la misma lección de sesión 1:
+  score **0.558** — cuarta confirmación de la tendencia ascendente de H5
+  (0.485 → 0.510 → 0.534 → 0.558, boost acumulativo por cada búsqueda).
+- Regla DO-NOT-REVERT #2 (interceptor 401) verificada por mí directamente
+  contra `frontend/src/lib/api.ts` — correcta.
+
+**Veredicto de la validación cruzada completa (3/3 editores):** el mecanismo
+central de Dédalo — misma `fw.db`, mismo repo, lecciones y telemetría
+compartidas entre Claude Code, Cursor y opencode sin fricción de datos —
+se sostiene. Las 3 fricciones reales encontradas (GPU duplicado, CLAUDE.md
+sin fusionar, credencial de opencode expirada + timeout corto) fueron todas
+de infraestructura/proceso, ninguna del diseño de memoria/telemetría en sí.
+
 ## Puente a sesión 2 (Cursor) — bug de BOM encontrado y corregido
 
 Al preparar sesión 2, `sync-agents.ps1` sobre el CLAUDE.md real de Engram
