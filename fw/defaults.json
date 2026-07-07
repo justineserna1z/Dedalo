@@ -48,5 +48,8 @@
   },
   "export": {
     "dir": "docs/export"
+  },
+  "onboard": {
+    "readline_timeout_ms": 120000
   }
 }

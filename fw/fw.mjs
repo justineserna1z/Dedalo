@@ -11,12 +11,23 @@ import { gpuDetect } from './lib/gpu.mjs';
 import { migrate } from './lib/migrate.mjs';
 import { doctor } from './lib/doctor.mjs';
 import { exportCmd, rebuildCmd } from './lib/export.mjs';
+import { onboard, onboardVerify } from './lib/onboard.mjs';
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith('--')) flags[argv[i].slice(2)] = argv[i + 1] ?? true, i++;
-    else pos.push(argv[i]);
+    if (argv[i].startsWith('--')) {
+      const key = argv[i].slice(2);
+      const next = argv[i + 1];
+      if (next !== undefined && !String(next).startsWith('--')) {
+        flags[key] = next;
+        i++;
+      } else {
+        flags[key] = true;
+      }
+    } else {
+      pos.push(argv[i]);
+    }
   }
   return { flags, pos };
 }
@@ -47,6 +58,8 @@ uso:
   fw doctor                        preflight del entorno (Node, Git, Ollama, GPU…)
   fw export                        vuelca fw.db a docs/export/*.jsonl (sin embeddings)
   fw rebuild [--force]             reconstruye fw.db desde docs/export/
+  fw onboard [--verify] [--telemetry off|local-only|aggregate]
+                                   ceremonia de onboarding (SPEC_ONBOARDING.md)
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -137,6 +150,25 @@ async function main() {
       }
       case 'rebuild': {
         emit(await rebuildCmd(root, params, { force: Boolean(flags.force) }), flags);
+        break;
+      }
+      case 'onboard': {
+        if (flags.telemetry && !['off', 'local-only', 'aggregate'].includes(flags.telemetry)) {
+          emit({
+            exitCode: 1,
+            human: 'valor inválido para --telemetry. Usa: off | local-only | aggregate',
+            json: { error: 'valor inválido', code: 'usage_error' },
+          }, flags);
+          break;
+        }
+        if (flags.verify) {
+          emit(onboardVerify(root, params), flags);
+        } else {
+          emit(await onboard(root, params, {
+            telemetryFlag: typeof flags.telemetry === 'string' ? flags.telemetry : undefined,
+            jsonMode: Boolean(flags.json),
+          }), flags);
+        }
         break;
       }
       default: {
