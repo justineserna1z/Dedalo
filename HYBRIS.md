@@ -11,6 +11,45 @@
 
 ---
 
+## Primer loop orquestador-worker (NexoContable, tipado-any) — 2026-07-07/08
+
+Primera ejecución real del patrón escalera-como-loop: Fable orquestador +
+workers opencode (`nvidia/deepseek-v4-flash`) en worktree aislado, gate
+Dédalo de 5 pasos por tarea, telemetría `cetro`. Presupuesto: 5 tareas/2h.
+
+**Resultado: 1 aprobada / 0 rechazadas por calidad / 4 no intentadas.**
+Parada por doble condición: cuota del proveedor agotada + reloj expirado.
+
+**Lo que se probó de verdad (el mecanismo completo, end-to-end):**
+- Setup validado: worktree fuera de OneDrive + junctions de node_modules
+  (mklink /J, instantáneo vs 3-8 min de npm ci) + compilar packages/shared
+  → tsc pasó de decenas de TS2307 a 0 errores. Baseline diferencial
+  capturada (13 suites jest verdes, 4 rotas preexistentes).
+- Sonda de escritura VERDE: opencode no-interactivo SÍ escribe archivos
+  (nunca antes probado).
+- **t1 (fixed-assets.service.ts, 2 any→0): APROBADA con gate 5/5** —
+  scope exacto (solo el archivo objetivo), tsc 0 errores, 13/13 suites
+  baseline intactas, review semántico del diff aprobado (interface local
+  calcada de la firma real de createProfessional; una nota de edge-case
+  documentada en el commit para el merge review de Justin).
+- Conflicto de merge verificado al cierre: 0 conflictos, sin solapamiento
+  con el WIP de Justin. Rama `loop/tipado-any` intacta esperando su review.
+
+**El hallazgo dominante (infra, no diseño): el free tier de nvidia tiene
+tope duro ~48 requests/ventana.** t1 falló 2 veces por rate limit durante
+exploración agéntica multi-request y aprobó a la primera cuando el
+orquestador pre-exploró e inyectó los hechos (DTO, entity, firma) para que
+el worker editara en one-shot (2-3 requests). t2 murió en el request #1:
+cuota agotada — hasta un ping falla. **Lección de arquitectura confirmada
+con datos: con proveedores rate-limited, la división correcta es
+orquestador=contexto, worker=edición.** Es además evidencia temprana para
+H2: el costo real de delegar incluye la cuota/fiabilidad del proveedor, no
+solo $/token.
+
+Telemetría: `nvidia-deepseek-v4-flash × refactor: 1/1 aprobadas, desvío
+×1.67` (25 min reales vs 15 estimados — los 2 reintentos por rate limit).
+3 lecciones nuevas en la fw.db de NexoContable.
+
 ## Simplificación post-validación: comando global `cetro` — 2026-07-07
 
 Justin señaló, con razón, que el uso se sentía complejo: `node
