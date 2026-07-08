@@ -29,10 +29,24 @@ merge con el WIP de Justin (verificado con `git merge-tree`).** Rama
 aprobadas` (el "3" cuenta el rechazo real por cuota) · `kimi-k2.7-code ×
 refactor: 2/2 aprobadas, desvío ×0.27` (mucho más rápido que lo estimado)
 · `nvidia-deepseek-v4-flash × refactor: 1/1, desvío ×1.67` (más lento por
-los reintentos de rate limit). **Primer dato comparativo real entre 3
-proveedores para H2** — con esta muestra pequeña, Kimi K2.7 fue el más
-rápido y confiable de los tres; nvidia el menos práctico por su cuota
-agresiva en free tier.
+los reintentos de rate limit). **CORRECCIÓN (revisión crítica post-cierre):**
+la frase original aquí decía "primer dato comparativo real... Kimi fue el
+mejor de los tres" — sobre-interpretación. Con n=1 a 3 por proveedor, mismo
+tipo de tarea (tipado trivial), y con 2 de los "fallos" atribuibles al
+orquestador y no al modelo, esta muestra **no sostiene ninguna conclusión
+sobre qué proveedor es mejor**. Lo único que sí sostiene: los 3 proveedores
+son *viables* para el patrón one-shot cuando la cuota alcanza. Repetir con
+n≥10 por proveedor antes de sacar conclusiones de calidad/velocidad (H2).
+
+**Gap de proceso descubierto en revisión crítica:** `cetro task-start` nunca
+se invocó durante todo el loop — por eso cada `task-close` quedó con
+"tokens: no capturados" pese a comparar 3 proveedores. Costo real
+reconstruido a mano desde los streams JSON guardados: **~$0.20 total en
+toda la sesión** (incluyendo el rechazo y los 3 reintentos), pero es un
+rescate manual, no la captura automática que el diseño promete. Corrección
+de proceso para loops futuros: invocar `cetro task-start --task <id>`
+inmediatamente antes de cada llamada a `opencode run`, para que el auto-
+import de costos (`SPEC_DATA_LAYER.md` §6) tenga ventana real que capturar.
 
 **Correcciones de rumbo durante el loop, todas documentadas sin ocultar
 nada:**
@@ -54,6 +68,31 @@ explora + worker-edita-one-shot sigue siendo el correcto, pero la pre-
 exploración debe verificar TODOS los sitios de uso de un tipo compartido
 antes de fijar campos como obligatorios — un solo sitio no representativo
 alcanza para romper el gate.
+
+**Revisión crítica post-cierre (mismo día) — hallazgos que el gate NO
+atrapó y que sí importan:**
+1. **Duplicación de tipos entre tareas.** t3/t4 inventaron `AccountNode`
+   cuando `AccountGroup` (shape idéntico) ya existía exportado en
+   `reports.service.ts` — y t5 sí lo usó correctamente. `LedgerEntryLine`
+   se copió verbatim en t1 y t2 en vez de extraer el tipo inline ya
+   existente en `LedgerService.createProfessional()`. El gate de 5 pasos
+   verifica CADA archivo de forma aislada — no verifica consistencia
+   *entre* archivos de la misma cola. **Corregido en commit 64e64459**
+   (importan `AccountGroup`/`LedgerEntryInput` reales; interfaces
+   duplicadas eliminadas). Lección de diseño: un gate por-archivo no
+   sustituye una revisión de consistencia al cierre de la cola completa.
+2. **Cambio de comportamiento real en dominio crítico, aprobado sin
+   frenarlo.** t1 cambió `new Date(undefined)` (fallo silencioso pero
+   fallo) por un default silencioso a "hoy" en un módulo de depreciación
+   de activos — until la revisión crítica no se detectó como violación de
+   la restricción explícita "prohibido cambiar lógica de negocio" en el
+   prompt. El gate técnico (tsc+jest) no puede atrapar esto porque type-
+   checa correctamente; solo una revisión semántica deliberada lo hizo.
+   **Corregido con decisión de Justin** (lanzar `BadRequestException`
+   explícito) en el mismo commit. Lección: en clase crítica, el review
+   semántico del gate debe preguntar explícitamente "¿esto cambia qué pasa
+   cuando el input es inválido/faltante?", no solo "¿los tipos son
+   honestos?".
 
 ## Primer loop orquestador-worker (NexoContable, tipado-any) — 2026-07-07/08
 
