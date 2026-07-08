@@ -11,6 +11,34 @@
 
 ---
 
+## Cierre de deuda con el propio flujo Dédalo — 2026-07-08
+
+Aplicado `flow` (Fase 0 exploración → clasificación por escalera →
+ejecución con gate → `cetro task-close`) a las 5 deudas identificadas en el
+recap de sesión. Resultado: 4/5 cerradas, 1 no resoluble (investigación
+agotada, no ejecución pendiente).
+
+1. **[DATA-04] models.json** — nvidia/Google/Moonshot registrados con
+   precios reales verificados por búsqueda web. 100/100 tests intactos.
+2. **Lección en NexoContable** sobre tipos consolidados — recuperable con
+   score 0.554 en query reformulada, verificado.
+3. **`sync-agents.ps1` en Aiva y NexoPos** — cierra Fase A original
+   completa (el "Codex API" de NexoPos ya dice "Claude API"). Scope
+   contenido exacto: Aiva 11→14 líneas de `git status` (+3: AGENTS.md
+   modificado, `.cursor/` y GEMINI.md nuevos); NexoPos 12→14 (+2, porque
+   `.cursor/` ya existía sin trackear antes de tocar nada — verificado en
+   la exploración previa). Sin commitear, mismo criterio que Engram (WIP
+   activo en ambos repos).
+4. **`Dedalo-fw-sleep` registrada en Task Scheduler** — diaria 4am,
+   confirmada "Listo"/Habilitada. Primera vez que el ciclo nocturno corre
+   sin intervención manual.
+5. **`engram.exe` fuente — NO resuelto.** Búsqueda exhaustiva en el
+   filesystem (workspace completo + `~/.cursor`, `~/bin`, `~/.engram`,
+   Downloads) sin encontrar el código fuente, solo el binario compilado y
+   sus datos. No es una tarea ejecutable — requiere que Justin indique
+   dónde vive (otra máquina, repo privado no clonado, o perdido). Queda
+   como deuda abierta y explícita, no fingida como resuelta.
+
 ## CIERRE del loop tipado-any — 2026-07-08 (5/5 tareas, 3 proveedores)
 
 **Resultado final: 5/5 tareas de la cola con gate 5/5 verde. 0 conflictos de
