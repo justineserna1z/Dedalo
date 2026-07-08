@@ -74,4 +74,19 @@ if ($null -eq $fwVer) { $fwVer = "dev" }
 Write-Utf8NoBom $ver "$fwVer $(Get-Date -Format 'yyyy-MM-dd')"
 Write-Host "  + .framework\dedalo-version.txt ($fwVer)"
 
+# 7. .gitignore: .framework/ es config LOCAL por maquina (data_dir apunta a
+# %LOCALAPPDATA% de cada persona) -- NUNCA debe versionarse, o cada clon
+# heredaria la ruta local de quien lo commiteo por error. Gap real
+# encontrado 2026-07-08: no existia esta entrada en ningun proyecto.
+$gitignorePath = Join-Path $ProjectPath ".gitignore"
+$ignoreLine = ".framework/"
+$existing = if (Test-Path $gitignorePath) { Get-Content $gitignorePath -Raw -Encoding UTF8 } else { "" }
+if ($existing -notmatch [regex]::Escape($ignoreLine)) {
+    $sep = if ($existing -and -not $existing.EndsWith("`n")) { "`n" } else { "" }
+    Write-Utf8NoBom $gitignorePath ($existing + $sep + "$ignoreLine`n")
+    Write-Host "  + .gitignore (.framework/ agregado)"
+} else {
+    Write-Host "  = .gitignore ya ignora .framework/"
+}
+
 Write-Host "`nDedalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""
