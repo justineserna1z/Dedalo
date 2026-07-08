@@ -11,6 +11,32 @@
 
 ---
 
+## H6 — ¿Un .exe compilado resuelve el onboarding de equipo? — 2026-07-08
+
+**Hipótesis:** compilar `cetro` a un ejecutable único (Node SEA) elimina el
+requisito de Node para compañeros de equipo, simplificando la distribución.
+
+**Método:** compilación real en vivo — `node --experimental-sea-config` +
+`postject` sobre una copia de `node.exe`, con una prueba mínima que abre
+`node:sqlite` para verificar que el módulo experimental sobrevive empaquetado.
+Verificación de firma con `Get-AuthenticodeSignature` en el binario original
+vs. el resultante.
+
+**Resultado:** `node:sqlite` SÍ funciona empaquetado (parte de la hipótesis
+confirmada). Pero el binario de 91 MB resultante queda **sin firma**
+(`NotSigned`), mientras `node.exe` original tiene firma `Valid`. Mismo
+perfil exacto que el `engram.exe` descargado que Application Control
+bloqueó ese mismo día — verificado, no supuesto.
+
+**Veredicto: HIPÓTESIS FALSA, con matiz.** El `.exe` no simplifica el
+onboarding — lo empeora: un compañero recibiendo el binario ya compilado
+enfrentaría el mismo bloqueo de Application Control, y su única salida
+sería compilarlo él mismo localmente (exactamente lo que se hizo hoy con
+`engram.exe`), lo cual **requiere tener Node instalado** — el mismo
+requisito que se intentaba eliminar. Decisión formal: `[ARCH-06]`.
+
+---
+
 ## Cierre de deuda con el propio flujo Dédalo — 2026-07-08
 
 Aplicado `flow` (Fase 0 exploración → clasificación por escalera →

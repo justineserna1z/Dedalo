@@ -7,6 +7,38 @@
 
 ---
 
+### [ARCH-06] No distribuir `cetro` como .exe sin firmar; `fw.mjs` + Node interpretado sigue siendo el modelo primario
+
+**Fecha:** 2026-07-08 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** Al evaluar distribución para el equipo, se probó compilar `cetro`
+con Node SEA (Single Executable Applications, nativo desde Node 20+, cero
+dependencia nueva — coherente con `[ARCH-02]`). Se verificó en vivo: `node:sqlite`
+sobrevive empaquetado (funciona dentro del binario compilado), pero el proceso
+de inyección (`postject`) **rompe la firma Authenticode de `node.exe`** —
+`Get-AuthenticodeSignature` confirma `Valid` en el original, `NotSigned` en el
+binario de 91 MB resultante.
+
+**Decisión:** Un `.exe` sin firmar tiene el mismo perfil que el binario de
+`engram.exe` que Windows Application Control bloqueó ese mismo día (ver
+HYBRIS "engram.exe"). Para un compañero de equipo, la única salida sería
+compilar el SEA él mismo localmente — lo cual exige tener Node instalado de
+todos modos, anulando la ventaja que se buscaba. Se mantiene `fw.mjs`
+interpretado por Node como modelo de distribución: `node.exe` ya viene
+firmado y de confianza en la mayoría de máquinas Windows; un binario nuevo
+sin firmar no.
+
+**Implicaciones:**
+- El onboarding de equipo requiere Node ≥22.5 instalado — no se elimina ese
+  requisito con un `.exe`.
+- Reabrir esta decisión solo se justifica si se adquiere un certificado de
+  firma de código (Authenticode) — inversión real, no una tarea gratis.
+- La ruta hardcodeada a la máquina de Justin en los shims de `cetro` (bug
+  real encontrado en esta misma investigación) se corrige por separado en
+  `scripts/install.ps1`, independiente de si algún día se compila o no.
+
+---
+
 ### [DATA-04] Proveedores nvidia/Google/Moonshot registrados en models.json con precios verificados
 
 **Fecha:** 2026-07-08 · **Estado:** CERRADA · **Área:** DATA

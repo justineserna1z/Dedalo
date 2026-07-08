@@ -111,17 +111,48 @@ latente real: la plantilla anterior usaba `node ../../Dedalo/fw/fw.mjs`,
 que se rompe en cualquier proyecto que no esté a exactamente 2 niveles de
 `Desktop/` (ej. `Sistemas/Automaticos/HDV`, a 3 niveles).
 
-## Qué sigue — ya no es construir el CLI, es usarlo
+## Estado 2026-07-08 (segunda sesión) — resumen de lo ya validado
 
-1. **Piloto en Engram** (`ADOPTION.md` Fase B): `cetro onboard` en
-   `Sistemas/Engram`, 2 semanas de telemetría real, al menos 1 intervención
-   de `tier-report`/`sleep` documentada como útil.
-2. **Registrar `cetro sleep` en Task Scheduler de verdad**
-   (`scripts/register-sleep-task.ps1`, validado en sintaxis, no ejecutado
-   aún — decisión de Justin, no del ejecutor).
-3. **Rellenar `prices_per_M_usd`** en `fw/models.json` con precios reales
-   (hoy solo GLM-5.2 tiene precio; Claude/Codex están en `null` a propósito).
-4. **`cetro providers refresh`** (`SPEC_MODEL_ROUTING.md` §3) — no implementado,
-   baja prioridad hasta que haya más de un proveedor activo en uso real.
-5. Rollout a los demás proyectos (Aiva → NexoContable → Nexopos → Propiedad
-   Moderna) solo después de que el piloto en Engram dé veredicto.
+Piloto de validación cruzada (3 editores) completado en Engram — 6/6
+criterios (`ADOPTION.md` Fase B CERRADA). Loop orquestador-worker real
+ejecutado y mergeado en NexoContable (39 `any` eliminados, `HYBRIS.md`).
+`prices_per_M_usd` de `fw/models.json` ya tiene nvidia/Google/Moonshot
+verificados (`[DATA-04]`). `cetro-fw-sleep` registrada en Task Scheduler
+(4am diario, confirmada activa). 5 deudas históricas cerradas, incluida
+`engram.exe` (era software de terceros mal diagnosticado — ver HYBRIS).
+
+## Qué sigue — de "funciona para Justin" a "el equipo lo usa"
+
+Investigado y **descartado** [ARCH-06]: distribuir `cetro` como `.exe`
+compilado (Node SEA) — rompe la firma Authenticode, mismo riesgo de
+bloqueo por Application Control que ya mordió a `engram.exe`. `fw.mjs`
+interpretado por Node sigue siendo el modelo de distribución.
+
+Gaps reales para onboarding de equipo, en orden de ejecución:
+
+1. **`scripts/install.ps1` no existe.** Los shims de `cetro` en
+   `~/bin/cetro.cmd`/`cetro` tienen la ruta a Dédalo **hardcodeada a la
+   máquina de Justin** (bug real, encontrado en la investigación del
+   `.exe`) — ni compartiendo el archivo funcionaría en otra máquina sin
+   editarlo a mano. El instalador debe: detectar/recibir la ruta del clon
+   de Dédalo, generar los shims con esa ruta resuelta, agregar
+   `~/bin` al PATH de usuario si falta, verificar Node ≥22.5, y correr
+   `cetro status` como smoke test. Debe ser seguro de re-correr
+   (idempotente) — se usa para dogfooding en la propia máquina de Justin
+   antes de dárselo a nadie más.
+2. **La memoria de equipo nunca se ejerció de verdad.** El mecanismo
+   (`fw export` → `docs/export/*.jsonl` versionado en git → `fw rebuild`
+   en la máquina del compañero) está diseñado (`SPEC_DATA_LAYER.md` §5)
+   pero **NexoContable nunca tuvo un export commiteado** — las 9 lecciones
+   de hoy solo viven en el `%LOCALAPPDATA%` de Justin. Sin esto, "memoria
+   compartida" es una promesa de diseño, no un hecho verificado.
+3. **`fw onboard` nunca lo vivió un humano** — solo lo corrí yo, como
+   agente. Necesita una corrida real por un compañero de Justin, sin guía,
+   para encontrar fricciones de UX que un agente no ve.
+4. **Credenciales por persona sin documentar.** Cada compañero que corra
+   loops necesita sus propias keys de proveedor (nadie más tiene la de
+   Kimi de Justin) — falta esto explícito en el mensaje de onboarding.
+5. **Windows-only, sin verificar en otra plataforma** — bajo impacto si
+   todo el equipo está en Windows; gap real si no.
+6. `.exe` firmado — solo si el equipo crece lo suficiente para justificar
+   un certificado Authenticode. No es el cuello de botella hoy (`[ARCH-06]`).
