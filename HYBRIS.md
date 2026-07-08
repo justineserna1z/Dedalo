@@ -11,6 +11,50 @@
 
 ---
 
+## CIERRE del loop tipado-any — 2026-07-08 (5/5 tareas, 3 proveedores)
+
+**Resultado final: 5/5 tareas de la cola con gate 5/5 verde. 0 conflictos de
+merge con el WIP de Justin (verificado con `git merge-tree`).** Rama
+`loop/tipado-any`, 5 commits, lista para revisión y merge manual.
+
+| Tarea | any | Proveedor | Intentos | Causa de reintentos |
+|---|---|---|---|---|
+| t1 fixed-assets | 2→0 | nvidia-deepseek-v4-flash | 3 | 2× rate limit (48 req/ventana) explorando |
+| t2 inventory | 3→0 | google-gemini-2.5-flash | 1 | — |
+| t3 pdf.service | 10→0 | google-gemini-2.5-flash | 1 | — |
+| t4 excel.service | 11→0 | **2 proveedores**: rechazo real por cuota Gemini agotada (día), luego moonshotai-kimi-k2.7-code | 1 (tras cambiar de proveedor) | Cuota diaria de Gemini free tier agotada a mitad de sesión |
+| t5 dashboard | 13→0 | moonshotai-kimi-k2.7-code | 2 | **Error de pre-exploración del orquestador**: especifiqué `entries` obligatorio en una interface cuando uno de los 2 usos reales no lo incluía — tsc lo atrapó, no fue fallo del worker |
+
+**Telemetría final** (`cetro status`): `gemini-2.5-flash × refactor: 2/3
+aprobadas` (el "3" cuenta el rechazo real por cuota) · `kimi-k2.7-code ×
+refactor: 2/2 aprobadas, desvío ×0.27` (mucho más rápido que lo estimado)
+· `nvidia-deepseek-v4-flash × refactor: 1/1, desvío ×1.67` (más lento por
+los reintentos de rate limit). **Primer dato comparativo real entre 3
+proveedores para H2** — con esta muestra pequeña, Kimi K2.7 fue el más
+rápido y confiable de los tres; nvidia el menos práctico por su cuota
+agresiva en free tier.
+
+**Correcciones de rumbo durante el loop, todas documentadas sin ocultar
+nada:**
+1. Diagnóstico erróneo inicial en t4 ("repetición de patrón confunde al
+   modelo") — corregido con evidencia del log de opencode: era cuota RPM/
+   diaria agotada, con reintentos silenciosos que parecían un cuelgue.
+2. t4 quedó marcada "rechazada" con una causa que en realidad era de
+   infraestructura, no de calidad — el dato queda en la telemetría tal
+   cual se registró (transparencia sobre corrección retroactiva), con la
+   reaprobación posterior como fila nueva, no un reemplazo silencioso.
+3. Cambio de proveedor en caliente (Gemini free → Kimi de pago, $10)
+   decisión de Justin — resolvió el bloqueo sin más fricción.
+4. El único "rechazo" verdaderamente atribuible al orquestador (t5,
+   intento 1) fue una interface mal especificada por mí, no una falla del
+   worker — corregido con feedback preciso, aprobado en el reintento.
+
+**Conclusión operativa para futuros loops:** el patrón orquestador-pre-
+explora + worker-edita-one-shot sigue siendo el correcto, pero la pre-
+exploración debe verificar TODOS los sitios de uso de un tipo compartido
+antes de fijar campos como obligatorios — un solo sitio no representativo
+alcanza para romper el gate.
+
 ## Primer loop orquestador-worker (NexoContable, tipado-any) — 2026-07-07/08
 
 Primera ejecución real del patrón escalera-como-loop: Fable orquestador +
