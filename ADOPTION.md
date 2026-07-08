@@ -94,10 +94,17 @@ Detalle completo de las 3 sesiones en `HYBRIS.md`. **6/6 → pasa a Fase B2.**
 
 ## Fase B2 — Piloto extendido (NexoContable, orgánico, sin fecha de corte)
 
-En vez de un piloto artificial en Engram de 2 semanas: `fw onboard` en
-`Nexo/nexocontable` (ambos DECISIONS_LOG/INCIDENT_LOG nacen limpios ahí
-también — confirmado, no existen aún) y usarlo en el trabajo real que Justin
-ya va a hacer para madurar ese proyecto. La telemetría se acumula sola.
+**INICIADA 2026-07-07.** `fw onboard` corrido en `Nexo/nexocontable`
+(DECISIONS_LOG/INCIDENT_LOG nacieron limpios, confirmado). A diferencia de
+sesión 1 en Engram, esta vez la fusión manual del CLAUDE.md se hizo en el
+mismo onboard, sin dejarla pendiente — incluye una nota de dominio propia:
+en este repo, clase crítica cubre explícitamente `organization_id`,
+asientos contables (partida doble) y todo lo que toque DIAN/invoicing/
+payroll/sync con NexoPos, alineado con las 3 reglas "DO NOT BYPASS" que el
+propio CLAUDE.md de NexoContable ya tenía. `fw doctor` 6/6, DB fresca
+(`fw status`: 0 tareas, 0 lecciones) lista para acumular con el trabajo
+real que Justin va a hacer ahí. Sin sesiones scriptadas — la telemetría se
+acumula sola, al ritmo del trabajo normal.
 
 - **H1** (lecciones reducen rechazos) y **H3** (F/tier-report da señal útil)
   se evalúan cuando `fw.db` de NexoContable acumule ≥10 tareas por grupo —
