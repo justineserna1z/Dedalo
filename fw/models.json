@@ -8,7 +8,7 @@
     "T3": "frontera — crítico, diseño, decisiones arquitectónicas"
   },
   "prices_per_M_usd": {
-    "_comment": "Precios por millón de tokens (USD). null = desconocido, nunca inventar.",
+    "_comment": "Precios por millón de tokens (USD). null = desconocido, nunca inventar. Verificados con búsqueda web 2026-07-08, ver fuentes en docs/DECISIONS_LOG.md [DATA-04].",
     "claude-fable-5": { "in": null, "out": null },
     "claude-sonnet-5": { "in": null, "out": null },
     "claude-haiku-4-5": { "in": null, "out": null },
@@ -16,7 +16,10 @@
     "codex-default": { "in": null, "out": null },
     "codex-high": { "in": null, "out": null },
     "gemma4:auto": { "in": null, "out": null },
-    "cursor-agent": { "in": null, "out": null }
+    "cursor-agent": { "in": null, "out": null },
+    "nvidia-deepseek-v4-flash": { "in": 0.14, "out": 0.28 },
+    "google-gemini-2.5-flash": { "in": 0.30, "out": 2.50 },
+    "moonshotai-kimi-k2.7-code": { "in": 0.95, "out": 4.00 }
   },
   "providers": {
     "anthropic": {
@@ -39,6 +42,27 @@
       "auth": "codex-cli-session",
       "privacy": "external-us",
       "models": { "T2": "codex-default", "T3": "codex-high" }
+    },
+    "nvidia": {
+      "auth": "api-key",
+      "privacy": "external-us",
+      "note": "Free tier: 1000-5000 créditos vía build.nvidia.com, sin tarjeta. Cuota observada en uso real (loop tipado-any, 2026-07-08): ~48 requests/ventana agotable rápido en exploración agéntica multi-request — usar patrón one-shot (orquestador pre-explora).",
+      "cost_per_M_usd": { "in": 0.14, "out": 0.28 },
+      "models": { "T1": "nvidia-deepseek-v4-flash" }
+    },
+    "google": {
+      "auth": "api-key",
+      "privacy": "external-us",
+      "note": "Free tier vía aistudio.google.com (AI Studio, no billing = no puede cobrar). Cuota observada en uso real: proyectos nuevos arrancan con límite diario conservador (~20 requests/día visto en logs, no confirmado como valor oficial estable) antes de 'graduarse'. Verificar cuota real vía logs de opencode ante cualquier resultado vacío.",
+      "cost_per_M_usd": { "in": 0.30, "out": 2.50 },
+      "models": { "T1": "google-gemini-2.5-flash" }
+    },
+    "moonshot": {
+      "auth": "api-key",
+      "privacy": "external-cn",
+      "note": "Plataforma de pago (platform.moonshot.ai/platform.kimi.ai), sin límite de cuota práctico observado en uso real (2/2 tareas aprobadas, sin rate limit). Mismo riesgo de privacidad external-cn que GLM-5.2 — NUNCA usar en tareas con datos de cliente o clase=critica.",
+      "cost_per_M_usd": { "in": 0.95, "out": 4.00 },
+      "models": { "T1": "moonshotai-kimi-k2.7-code" }
     },
     "ollama_local": {
       "auth": "none",

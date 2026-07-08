@@ -7,6 +7,33 @@
 
 ---
 
+### [DATA-04] Proveedores nvidia/Google/Moonshot registrados en models.json con precios verificados
+
+**Fecha:** 2026-07-08 · **Estado:** CERRADA · **Área:** DATA
+
+**Contexto:** El loop tipado-any (`HYBRIS.md`) usó los 3 proveedores en producción
+real, pero `models.json` no los tenía registrados — la comparación de costos
+dependió de rescatar datos a mano de streams JSON guardados, no del sistema
+diseñado para eso.
+
+**Decisión:** Se agregan `nvidia`, `google`, `moonshot` a `providers`, con
+precios reales verificados por búsqueda web (no inventados, regla explícita
+del archivo): `nvidia-deepseek-v4-flash` $0.14/$0.28 por M tokens,
+`google-gemini-2.5-flash` $0.30/$2.50, `moonshotai-kimi-k2.7-code` $0.95/$4.00
+(plataforma oficial `platform.kimi.ai`, no el proveedor más barato de terceros
+como DeepInfra). `moonshot` marcado `external-cn` — mismo riesgo de privacidad
+que `zhipu`/GLM-5.2.
+
+**Implicaciones:**
+- Loops futuros con estos proveedores pueden capturar costo real vía
+  `cetro task-start`/`task-close` sin rescate manual.
+- Notas de cuota observada quedan documentadas por proveedor (nvidia ~48
+  req/ventana, Google ~20 req/día en proyectos nuevos — ambas no oficiales,
+  solo lo observado en logs reales del 2026-07-08).
+- `moonshot` NUNCA usarse con datos de cliente o clase crítica.
+
+---
+
 ### [ARCH-05] Comando global `cetro`, instalado en el PATH de usuario
 
 **Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
