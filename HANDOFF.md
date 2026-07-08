@@ -28,16 +28,16 @@ desde la raíz del repo, sin `--root fw`. El repo tiene `.mcp.json` propio
 | # | Tarea | Commit(s) | Verificación clave |
 |---|---|---|---|
 | 0 | Refactor modular (`fw.mjs` → dispatcher + `fw/lib/`) | 7815c7e | 19/19 tests, JSON puro |
-| 1 | DBs fuera de OneDrive (`fw migrate`) | f8493b5 | integrity_check ok, canario intacto |
-| 2 | `fw doctor` (preflight, 6 chequeos) | 2ea543f | 6/6 en vivo, exit 0 |
-| 3 | `fw export`/`rebuild` (JSONL sin embeddings) | dd9c955 | round-trip tmpdir, DB real intacta |
-| 4 | `fw onboard` (ceremonia, escenarios A/B/C, `--verify`) | 1aa7ee8 | escenario B end-to-end, tildes OK |
-| 5 | Cliente MCP + `fw graph-render` (el mapa) | a0551b1, 0c764ac | mapa autocontenido (0 refs externas), canario visible |
+| 1 | DBs fuera de OneDrive (`cetro migrate`) | f8493b5 | integrity_check ok, canario intacto |
+| 2 | `cetro doctor` (preflight, 6 chequeos) | 2ea543f | 6/6 en vivo, exit 0 |
+| 3 | `cetro export`/`rebuild` (JSONL sin embeddings) | dd9c955 | round-trip tmpdir, DB real intacta |
+| 4 | `cetro onboard` (ceremonia, escenarios A/B/C, `--verify`) | 1aa7ee8 | escenario B end-to-end, tildes OK |
+| 5 | Cliente MCP + `cetro graph-render` (el mapa) | a0551b1, 0c764ac | mapa autocontenido (0 refs externas), canario visible |
 | — | [ARCH-04] Root = repo entero + `.mcp.json` | 15d2ab7 | mapa completo: 8 lecciones + 8 decisiones, degraded:false |
-| 6 | `fw icaro` (advisor local, gemma4:e2b) | a80f748, fd49d97 | cita lección real, think:false (eval_count 4-24), no-boost confirmado |
-| 7 | `fw prod-unlock`/`status`/`lock` | a3b0d08 | ciclo completo, `PROD_ACCESS_LOG.md` con 2 filas |
+| 6 | `cetro icaro` (advisor local, gemma4:e2b) | a80f748, fd49d97 | cita lección real, think:false (eval_count 4-24), no-boost confirmado |
+| 7 | `cetro prod-unlock`/`status`/`lock` | a3b0d08 | ciclo completo, `PROD_ACCESS_LOG.md` con 2 filas |
 | 8 | Telemetría de costos (tokens/costo_usd) | 0907e92 | schema migrado in-place, 16→20 filas intactas, sin precios inventados |
-| 9 | `fw sleep` + `fw tier-report` | 39bf434 | **primera corrida real por el orquestador**: 0 dedups, 8 decays respetando floors, canario sobrevive; tier-report sin sugerencias espurias (n<10) |
+| 9 | `cetro sleep` + `cetro tier-report` | 39bf434 | **primera corrida real por el orquestador**: 0 dedups, 8 decays respetando floors, canario sobrevive; tier-report sin sugerencias espurias (n<10) |
 
 `fw.db` real (`%LOCALAPPDATA%\fw\fw-e5133689\fw.db`): **8 lecciones** (incluida
 la firmada "Fable 5, despedida 2026-07-07" — el canario de integridad que ha
@@ -80,7 +80,7 @@ encontró — la razón de ser del patrón "revisor ≠ implementador" (HiveMind
   codes 0/1/2/3/4, parámetros solo desde `defaults.json`+overrides.
 - **Scripts `.ps1` en ASCII puro** en su propio código.
 - **Español UTF-8** en todo — jamás corromper tildes/ñ.
-- **`fw sleep` modifica datos (dedup/decay)** — SIEMPRE `--dry-run` primero;
+- **`cetro sleep` modifica datos (dedup/decay)** — SIEMPRE `--dry-run` primero;
   la primera corrida real de cualquier cambio a `sleep.mjs` la hace el
   orquestador, con export/backup previo.
 - Deudas del workspace (fuera de este repo): fuente de `engram.exe` sin
@@ -90,22 +90,38 @@ encontró — la razón de ser del patrón "revisor ≠ implementador" (HiveMind
 
 ```
 node --version                 # >= 22.5 (idealmente 24)
-node fw/fw.mjs status          # 8 lecciones, sin --root
+cetro status                   # comando global (C:\Users\justi\bin\cetro[.cmd]);
+                                # dentro del propio repo de Dédalo también sirve
+                                # `node fw/fw.mjs status`
 node --test fw/test/*.test.mjs # 100/100 en verde
 curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
 ```
 
+## Comando global: `cetro`
+
+[ARCH-05] Decisión 2026-07-07: `fw` (el nombre obvio) **colisiona con un
+alias nativo de PowerShell** (`Format-Wide`) — `fw status` no hacía nada,
+silenciosamente. El comando invocable globalmente es **`cetro`** (ya
+nombrado así en `ARCHITECTURE.md` §Naming), instalado como
+`C:\Users\justi\bin\cetro.cmd` (Windows) + `C:\Users\justi\bin\cetro`
+(bash, shebang) — ese directorio se agregó al PATH de usuario de Windows
+(no estaba, solo lo tenía Git Bash por convención propia de MSYS). Funciona
+desde CUALQUIER carpeta, sin rutas relativas — soluciona además un bug
+latente real: la plantilla anterior usaba `node ../../Dedalo/fw/fw.mjs`,
+que se rompe en cualquier proyecto que no esté a exactamente 2 niveles de
+`Desktop/` (ej. `Sistemas/Automaticos/HDV`, a 3 niveles).
+
 ## Qué sigue — ya no es construir el CLI, es usarlo
 
-1. **Piloto en Engram** (`ADOPTION.md` Fase B): `fw onboard` en
+1. **Piloto en Engram** (`ADOPTION.md` Fase B): `cetro onboard` en
    `Sistemas/Engram`, 2 semanas de telemetría real, al menos 1 intervención
    de `tier-report`/`sleep` documentada como útil.
-2. **Registrar `fw sleep` en Task Scheduler de verdad**
+2. **Registrar `cetro sleep` en Task Scheduler de verdad**
    (`scripts/register-sleep-task.ps1`, validado en sintaxis, no ejecutado
    aún — decisión de Justin, no del ejecutor).
 3. **Rellenar `prices_per_M_usd`** en `fw/models.json` con precios reales
    (hoy solo GLM-5.2 tiene precio; Claude/Codex están en `null` a propósito).
-4. **`fw providers refresh`** (`SPEC_MODEL_ROUTING.md` §3) — no implementado,
+4. **`cetro providers refresh`** (`SPEC_MODEL_ROUTING.md` §3) — no implementado,
    baja prioridad hasta que haya más de un proveedor activo en uso real.
 5. Rollout a los demás proyectos (Aiva → NexoContable → Nexopos → Propiedad
    Moderna) solo después de que el piloto en Engram dé veredicto.

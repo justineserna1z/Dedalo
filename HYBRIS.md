@@ -11,6 +11,33 @@
 
 ---
 
+## Simplificación post-validación: comando global `cetro` — 2026-07-07
+
+Justin señaló, con razón, que el uso se sentía complejo: `node
+..\..\Dedalo\fw\fw.mjs <comando>` en cada invocación. Al intentar
+resolverlo con el nombre obvio (`fw`), encontré una colisión real que
+ninguna de las 3 sesiones de validación había expuesto: **`fw` es un alias
+nativo de PowerShell** (`Format-Wide`) — `fw status` no hacía nada, sin
+error. Silencioso y confuso, el peor tipo de bug para un usuario nuevo.
+
+Resuelto con [ARCH-05]: comando global **`cetro`** (ya reservado en el
+naming de Dédalo para "el CLI"), instalado en `C:\Users\justi\bin` (que
+además NO estaba en el PATH persistente de Windows — solo en el de Git
+Bash por convención MSYS; se agregó formalmente al PATH de usuario). De
+paso elimina un bug latente real: la ruta relativa `../../Dedalo/fw/fw.mjs`
+solo funcionaba por coincidencia en proyectos a exactamente 2 niveles de
+`Desktop/` — se habría roto en `Sistemas/Automaticos/HDV` (3 niveles) o
+cualquier estructura futura distinta. Verificado en ambos shells (bash y
+PowerShell) y desde Engram/NexoContable tras la migración de sus CLAUDE.md.
+100/100 tests intactos (cambio de infraestructura, no de `fw.mjs`).
+
+**Lección meta:** las 3 sesiones de validación cruzada, con toda su
+disciplina de verificación independiente, no encontraron este problema
+porque yo mismo tecleé los comandos con la ruta completa en cada prueba —
+nunca probé la experiencia de "usuario nuevo escribiendo el comando corto
+esperado". Verificar el mecanismo no es lo mismo que verificar la
+experiencia de uso.
+
 ## Sesión 1 de validación cruzada (Engram, Claude Code) — 2026-07-07
 
 Primera vez que Dédalo se instala en un proyecto AJENO a sí mismo

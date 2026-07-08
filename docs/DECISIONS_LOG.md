@@ -7,6 +7,38 @@
 
 ---
 
+### [ARCH-05] Comando global `cetro`, instalado en el PATH de usuario
+
+**Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH
+
+**Contexto:** Justin señaló que instalar y usar Dédalo se sentía complejo:
+`node ..\..\Dedalo\fw\fw.mjs <comando>` en cada invocación, con rutas
+relativas frágiles (rotas de fábrica en cualquier proyecto anidado a más de
+2 niveles de `Desktop/`, ej. `Sistemas/Automaticos/HDV`). El nombre obvio,
+`fw`, resultó colisionar con el alias nativo de PowerShell `Format-Wide` —
+`fw status` no hacía nada, sin error visible.
+
+**Decisión:** El comando invocable globalmente es **`cetro`** (ya asignado
+a "el CLI" en la convención de naming de `ARCHITECTURE.md`). Se instala
+como dos shims en `C:\Users\justi\bin` (ya en el PATH de Git Bash por
+convención MSYS, agregado ahora también al PATH de usuario de Windows para
+PowerShell/cmd): `cetro.cmd` (Windows) y `cetro` (bash, shebang) — ambos
+delegan a `node C:\...\Dedalo\fw\fw.mjs %*`. El script interno sigue
+llamándose `fw.mjs`/viviendo en `fw/` — solo cambió el nombre del comando
+que un humano o agente escribe.
+
+**Implicaciones:**
+- `templates/CLAUDE.base.md` y los CLAUDE.md ya fusionados (Engram,
+  NexoContable) usan `cetro <comando>`, nunca la ruta relativa.
+- `init-project.ps1`/`sync-agents.ps1` no necesitan cambios (no invocan
+  `fw` por nombre, usan rutas absolutas al script).
+- Nuevo proyecto onboardeado en cualquier profundidad de carpeta funciona
+  igual — el bug de ruta relativa queda eliminado de raíz, no parcheado.
+- Si `cetro` alguna vez colisiona con algo (verificado libre en 2026-07-07):
+  reabrir esta decisión, no renombrar en silencio.
+
+---
+
 ### [ARCH-04] El root canónico del framework es el repo entero, con .mcp.json propio
 
 **Fecha:** 2026-07-07 · **Estado:** CERRADA · **Área:** ARCH

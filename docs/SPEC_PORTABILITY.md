@@ -22,13 +22,18 @@ DO-NOT-REVERT. Ningún editor puede romper esto — es texto plano versionado.
 Regla: **se edita solo CLAUDE.md** — los demás llevan banner "GENERADO, no editar".
 (Esto elimina el anti-patrón de deriva detectado en la auditoría 2026-07-06.)
 
-### Capa B — CLI (`fw`) — funciona en todo agente que ejecute comandos
+### Capa B — CLI (`cetro`) — funciona en todo agente que ejecute comandos
 
-`fw/fw.mjs` (Node ≥22, cero dependencias) es invocable desde cualquier editor con
-terminal: `node fw.mjs lessons-search "..."`, `task-close`, `status`. Un agente en
-Cursor o Antigravity registra telemetría y recupera lecciones con exactamente los
-mismos comandos que Claude Code. La instrucción de usarlos vive en CLAUDE.md → se
-propaga a todos los entrypoints por la Capa A.
+`fw/fw.mjs` (Node ≥22, cero dependencias) es el script interno; se invoca desde
+cualquier editor/terminal con el comando global **`cetro`** (`C:\Users\justi\bin`,
+agregado al PATH de usuario — [ARCH-05], `HANDOFF.md`): `cetro lessons-search
+"..."`, `cetro task-close`, `cetro status`. No `fw` — colisiona con el alias
+nativo de PowerShell `Format-Wide`. Un agente en Cursor o Antigravity registra
+telemetría y recupera lecciones con exactamente los mismos comandos que Claude
+Code, desde CUALQUIER carpeta (sin rutas relativas al repo de Dédalo — eso era
+un bug real que rompía en proyectos anidados a más de 2 niveles de `Desktop/`,
+corregido). La instrucción de usarlos vive en CLAUDE.md → se propaga a todos
+los entrypoints por la Capa A.
 
 ### Capa C — MCP (v1.1) — integración nativa
 
@@ -44,7 +49,7 @@ de engram cuando se recupere su código fuente.
 | Pieza | ¿Atada a un editor? | Mitigación |
 |---|---|---|
 | Templates/docs | No — markdown | — |
-| fw.db + embeddings | No — SQLite + Ollama locales | reconstruible con `fw rebuild` desde markdown |
+| fw.db + embeddings | No — SQLite + Ollama locales | reconstruible con `cetro rebuild` desde markdown |
 | Skills `.claude/skills/` | Formato de Claude Code | el contenido es markdown; sync-agents lo replica como reglas de Cursor/AGENTS.md |
 | Plugins (claude-mem, superpowers) | Sí — Claude Code | tratarlos como *mejoras*, nunca como dependencias del proceso |
 | HiveMind | No — broker MCP agnóstico | ya diseñado para múltiples instancias |
