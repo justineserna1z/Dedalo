@@ -1,0 +1,9 @@
+{
+  "_comment": "Copia a .mcp.json y rellena __CODEBASE_MEMORY_MCP_BIN__ (o el servidor que uses). .mcp.json está en .gitignore — no commitear rutas de tu máquina.",
+  "mcpServers": {
+    "codebase-memory-mcp": {
+      "command": "__CODEBASE_MEMORY_MCP_BIN__",
+      "args": []
+    }
+  }
+}

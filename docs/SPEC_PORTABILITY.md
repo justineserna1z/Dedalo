@@ -25,24 +25,24 @@ Regla: **se edita solo CLAUDE.md** — los demás llevan banner "GENERADO, no ed
 ### Capa B — CLI (`cetro`) — funciona en todo agente que ejecute comandos
 
 `fw/fw.mjs` (Node ≥22, cero dependencias) es el script interno; se invoca desde
-cualquier editor/terminal con el comando global **`cetro`** (`C:\Users\justi\bin`,
-agregado al PATH de usuario — [ARCH-05], `HANDOFF.md`): `cetro lessons-search
-"..."`, `cetro task-close`, `cetro status`. No `fw` — colisiona con el alias
-nativo de PowerShell `Format-Wide`. Un agente en Cursor o Antigravity registra
-telemetría y recupera lecciones con exactamente los mismos comandos que Claude
-Code, desde CUALQUIER carpeta (sin rutas relativas al repo de Dédalo — eso era
-un bug real que rompía en proyectos anidados a más de 2 niveles de `Desktop/`,
-corregido). La instrucción de usarlos vive en CLAUDE.md → se propaga a todos
-los entrypoints por la Capa A.
+cualquier editor/terminal con el comando global **`cetro`** (instalado por
+`scripts/install.ps1` en `%USERPROFILE%\bin` por defecto, PATH de usuario —
+[ARCH-05], `HANDOFF.md`): `cetro lessons-search "..."`, `cetro task-close`,
+`cetro status`. No `fw` — colisiona con el alias nativo de PowerShell
+`Format-Wide`. Un agente en Cursor o Antigravity registra telemetría y recupera
+lecciones con exactamente los mismos comandos que Claude Code, desde CUALQUIER
+carpeta (sin rutas relativas al repo de Dédalo — eso era un bug real que rompía
+en proyectos anidados a más de 2 niveles de `Desktop/`, corregido). La
+instrucción de usarlos vive en CLAUDE.md → se propaga a todos los entrypoints
+por la Capa A.
 
 ### Capa C — MCP (v1.1) — integración nativa
 
 Los editores principales ya hablan MCP (Claude Code, Cursor, opencode, Antigravity,
-Gemini CLI). `fw mcp` expondrá como MCP server stdio: `fw_lessons_search`,
-`fw_task_close`, `fw_lesson_add`, `fw_status`. **Engram ya validó este patrón**
-(`engram.exe mcp` + `engram setup` que se auto-integra en claude-code, gemini-cli,
-codex y opencode) — fw sigue el mismo camino, o mejor: se evalúa fusionar fw dentro
-de engram cuando se recupere su código fuente.
+Gemini CLI). `cetro mcp` expone como MCP server stdio: `fw_lessons_search`,
+`fw_task_close`, `fw_lesson_add`, `fw_status` (implementado — ver
+`docs/SPEC_MCP_SERVER.md`). **Engram validó el patrón** (`engram.exe mcp` +
+setup multi-editor); Dedalo lo replica sin dependencia de Engram.
 
 ## Dependencias y sus grados de encierro
 

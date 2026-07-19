@@ -2,7 +2,7 @@
 
 > **Fuente única de instrucciones para agentes.** `AGENTS.md` se genera desde este
 > archivo con `scripts/sync-agents.ps1` — nunca editarlo a mano.
-> Este proyecto sigue Dédalo (ver `Desktop/Dedalo/ARCHITECTURE.md`).
+> Este proyecto sigue Dédalo (ver `ARCHITECTURE.md` en el clon del framework).
 
 ## Proyecto
 
@@ -23,8 +23,9 @@ commit/push → verificar → documentar** (skill `flow`).
 - **Al empezar cualquier tarea no trivial, correr `cetro lessons-search
   "<descripción + archivos>"` e incluir las lecciones relevantes en el
   plan** — esto es automático, no esperar a que el usuario lo pida.
-  (`cetro` es el comando global de Dédalo, instalado en `C:\Users\justi\bin`
-  — funciona desde cualquier carpeta, no depende de rutas relativas.)
+  (`cetro` es el comando global de Dédalo — `scripts/install.ps1` lo deja en
+  `%USERPROFILE%\bin` por defecto, en el PATH de usuario; funciona desde
+  cualquier carpeta, no depende de rutas relativas al clon.)
 - Sin spec aprobado en `docs/specs/` no se implementa (tareas no triviales).
 - Las decisiones CERRADAS de `docs/DECISIONS_LOG.md` son vinculantes: ante conflicto,
   reportar y detenerse.

@@ -1,11 +1,18 @@
 # HANDOFF — Estado del proyecto y cómo continuar
 
-> Actualizado: 2026-07-07. Escrito para que cualquier agente (Cursor, Codex,
+> Actualizado: 2026-07-19. Escrito para que cualquier agente (Cursor, Codex,
 > Claude Code, humano) pueda continuar sin contexto previo. Repo:
 > https://github.com/andrewcorpdesing-coder/Dedalo
 >
-> **BACKLOG v1 COMPLETO: 10/10 tareas.** Dédalo pasa de "en construcción" a
-> "en piloto". Ver "Qué sigue" al final — no es más CLI, es usarlo en Engram.
+> **BACKLOG CLI v1 COMPLETO: 10/10 tareas** (2026-07-07). Piloto Engram 6/6.
+> **Foco actual: OSS v0.1** — ver `docs/SPEC_OSS_V01.md`, matriz
+> `docs/CONTRAST_MATRIX.md`, specs `docs/specs/OSS-*.md`. El README antiguo que
+> listaba doctor/onboard/… como “pendiente” estaba **desactualizado**.
+>
+> **Arranque agente/Anima:** leer primero `docs/BRIEF_ANIMA_OSS.md` (criterio,
+> no-reabrir, orden, scorecard, tickets sugeridos).
+> **Estado interno del repo** (no la landing): `docs/STATUS.md`. El `README.md`
+> es superficie de adopción pública.
 
 ## Qué es esto
 
@@ -90,8 +97,8 @@ encontró — la razón de ser del patrón "revisor ≠ implementador" (HiveMind
 
 ```
 node --version                 # >= 22.5 (idealmente 24)
-cetro status                   # comando global (C:\Users\justi\bin\cetro[.cmd]);
-                                # dentro del propio repo de Dédalo también sirve
+cetro status                   # tras scripts/install.ps1 (%USERPROFILE%\bin en PATH);
+                                # dentro del propio repo también sirve
                                 # `node fw/fw.mjs status`
 node --test fw/test/*.test.mjs # 100/100 en verde
 curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
@@ -102,14 +109,14 @@ curl http://localhost:11434/api/tags   # Ollama con embeddinggemma y gemma4:e2b
 [ARCH-05] Decisión 2026-07-07: `fw` (el nombre obvio) **colisiona con un
 alias nativo de PowerShell** (`Format-Wide`) — `fw status` no hacía nada,
 silenciosamente. El comando invocable globalmente es **`cetro`** (ya
-nombrado así en `ARCHITECTURE.md` §Naming), instalado como
-`C:\Users\justi\bin\cetro.cmd` (Windows) + `C:\Users\justi\bin\cetro`
-(bash, shebang) — ese directorio se agregó al PATH de usuario de Windows
-(no estaba, solo lo tenía Git Bash por convención propia de MSYS). Funciona
-desde CUALQUIER carpeta, sin rutas relativas — soluciona además un bug
-latente real: la plantilla anterior usaba `node ../../Dedalo/fw/fw.mjs`,
-que se rompe en cualquier proyecto que no esté a exactamente 2 niveles de
-`Desktop/` (ej. `Sistemas/Automaticos/HDV`, a 3 niveles).
+nombrado así en `ARCHITECTURE.md` §Naming). `scripts/install.ps1` genera
+`%USERPROFILE%\bin\cetro.cmd` (Windows) + `cetro` (bash, shebang) apuntando
+a **este** clon (ruta resuelta al instalar, no hardcodeada a una máquina) y
+agrega ese `bin` al PATH de usuario si falta. Funciona desde CUALQUIER
+carpeta, sin rutas relativas — soluciona un bug latente real: la plantilla
+anterior usaba `node ../../Dedalo/fw/fw.mjs`, que se rompe en cualquier
+proyecto que no esté a exactamente 2 niveles de `Desktop/` (ej.
+`Sistemas/Automaticos/HDV`, a 3 niveles).
 
 ## Estado 2026-07-08 (segunda sesión) — resumen de lo ya validado
 
@@ -128,31 +135,41 @@ compilado (Node SEA) — rompe la firma Authenticode, mismo riesgo de
 bloqueo por Application Control que ya mordió a `engram.exe`. `fw.mjs`
 interpretado por Node sigue siendo el modelo de distribución.
 
-Gaps reales para onboarding de equipo, en orden de ejecución:
+## Estado 2026-07-19 — hacia OSS v0.1
 
-1. **`scripts/install.ps1` no existe.** Los shims de `cetro` en
-   `~/bin/cetro.cmd`/`cetro` tienen la ruta a Dédalo **hardcodeada a la
-   máquina de Justin** (bug real, encontrado en la investigación del
-   `.exe`) — ni compartiendo el archivo funcionaría en otra máquina sin
-   editarlo a mano. El instalador debe: detectar/recibir la ruta del clon
-   de Dédalo, generar los shims con esa ruta resuelta, agregar
-   `~/bin` al PATH de usuario si falta, verificar Node ≥22.5, y correr
-   `cetro status` como smoke test. Debe ser seguro de re-correr
-   (idempotente) — se usa para dogfooding en la propia máquina de Justin
-   antes de dárselo a nadie más.
-2. **La memoria de equipo nunca se ejerció de verdad.** El mecanismo
-   (`fw export` → `docs/export/*.jsonl` versionado en git → `fw rebuild`
-   en la máquina del compañero) está diseñado (`SPEC_DATA_LAYER.md` §5)
-   pero **NexoContable nunca tuvo un export commiteado** — las 9 lecciones
-   de hoy solo viven en el `%LOCALAPPDATA%` de Justin. Sin esto, "memoria
-   compartida" es una promesa de diseño, no un hecho verificado.
-3. **`fw onboard` nunca lo vivió un humano** — solo lo corrí yo, como
-   agente. Necesita una corrida real por un compañero de Justin, sin guía,
-   para encontrar fricciones de UX que un agente no ve.
-4. **Credenciales por persona sin documentar.** Cada compañero que corra
-   loops necesita sus propias keys de proveedor (nadie más tiene la de
-   Kimi de Justin) — falta esto explícito en el mensaje de onboarding.
-5. **Windows-only, sin verificar en otra plataforma** — bajo impacto si
-   todo el equipo está en Windows; gap real si no.
-6. `.exe` firmado — solo si el equipo crece lo suficiente para justificar
-   un certificado Authenticode. No es el cuello de botella hoy (`[ARCH-06]`).
+`scripts/install.ps1` **ya existe** (idempotente; cierra el gap #1 histórico
+de abajo). Tests 100/100. Gaps que quedan son de **publicación**, no de CLI:
+
+1. **LICENSE + boundary Memphigram** — OSS-01.
+2. ~~**Happy path**~~ → **CERRADO** (OSS-02 / TKT-142): `docs/HAPPY_PATH.md` +
+   smoke 8/8 en máquina autor; falta solo repetición en VM/usuario ajeno.
+3. ~~**Docs truth**~~ → **CERRADO** (OSS-03 / TKT-145).
+4. ~~**Sanitizar paths**~~ → **CERRADO** (OSS-04 / TKT-143).
+5. ~~**Proyecto + sprint Memphigram**~~ → **CERRADO** (Dedalo + sprint OSS v0.1).
+6. ~~**providers refresh + fw mcp**~~ → **CERRADO** (OSS-05 / TKT-144).
+
+### Gaps históricos de onboarding de equipo (contexto 2026-07-08)
+
+1. ~~**`scripts/install.ps1` no existe.**~~ → **CERRADO** (archivo en repo).
+2. **Memoria de equipo vía export/rebuild** — mecanismo verificado en DB
+   temporal (lección id 10); falta ritual sostenido en proyectos consumidores.
+3. **`fw onboard` por un humano no-agente** — sigue pendiente como UX.
+4. **Credenciales por persona** — documentar en onboarding de equipo (no bloquea
+   OSS del CLI local).
+5. **Windows-only** — [ARCH-01]; fuera de v0.1 OSS.
+6. `.exe` firmado — descartado [ARCH-06].
+
+**Roadmap, sin priorizar aún — empaquetado npm** (2026-07-08, investigación
+curiosidad-driven, no una tarea): probé `npm link` con `bin` relativo en un
+`package.json` puesto directo en `fw/` — genera los 3 shims (`cmd`/bash/`.ps1`)
+automáticamente, correcto en ambas terminales, sin código nuestro, y resuelve
+la ruta en runtime (`%~dp0`) en vez de hardcodearla como hace `install.ps1`.
+Multiplataforma gratis (symlink+shebang en Mac/Linux). NO probé el escenario
+real de equipo (`npm install -g` desde GitHub) porque `fw.mjs` vive en
+`fw/`, no en la raíz — exigiría mover/duplicar un `package.json` a la raíz
+del repo. Mismo perfil de confianza que `[ARCH-06]` (sigue siendo Node
+interpretando `.mjs`, no resuelve firma/Application Control). Vale la pena
+revisitar solo si se decide publicar `cetro` como paquete real (privado o
+público); hoy `install.ps1` (Gap 1, ya cerrado) cubre el caso de uso.
+Artefactos de la prueba (`fw/package.json`, link global `cetro-test`)
+limpiados, no quedaron en el repo.

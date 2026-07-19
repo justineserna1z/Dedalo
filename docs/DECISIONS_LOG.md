@@ -3,7 +3,48 @@
 > El framework se gobierna a sí mismo. Cada decisión CERRADA es vinculante para
 > cualquier agente que trabaje en este repo (Cursor, Codex, Claude Code, humano).
 > Append-only; reabrir exige entrada REVISADO autorizada solo por Justin.
-> Áreas: `ARCH` | `DATA` | `PROCESS` | `INFRA`
+> Áreas: `ARCH` | `DATA` | `PROCESS` | `INFRA` | `LEGAL` | `PRODUCT`
+
+---
+
+### [LEGAL-01] Licencia Apache-2.0 + boundary Memphigram en NOTICE/README
+
+**Fecha:** 2026-07-19 · **Estado:** CERRADA · **Área:** LEGAL
+**Ticket:** TKT-141 (OSS-01)
+
+**Contexto:** Release OSS v0.1 exige LICENSE formal y declaración explícita de
+que Dedalo no redistribuye Memphigram. Alternativa MIT descartada a favor del
+patent grant de Apache-2.0 (alineado a `[PRODUCT-01]` alternativa A).
+
+**Decisión:** El repo se publica bajo **Apache License 2.0** (`LICENSE` oficial).
+`NOTICE` lleva copyright 2026 Justin Serna y el boundary con Memphigram.
+README §Licencia + §Relación con Memphigram. Happy path sin cuenta Memphigram.
+
+**Implicaciones:**
+- No meter keys, `.env` Memphigram ni código comercial en el árbol OSS.
+- Dogfooding vía MCP del usuario = integración externa opcional.
+- Reabrir licencia = entrada REVISADO autorizada solo por Justin.
+
+---
+
+### [PRODUCT-01] Orientación OSS v0.1 — framework completo, separado de Memphigram
+
+**Fecha:** 2026-07-19 · **Estado:** CERRADA · **Área:** PRODUCT
+**Cierre:** al aplicar TKT-141 / `[LEGAL-01]` (alternativa A + Apache-2.0)
+
+**Contexto:** Meta estratégica: Dedalo publicable opensource (happy path limpio).
+Memphigram sigue comercial. Alternativas: (A) framework completo OSS, (B) solo
+CLI, (C) reference dump sin polish — ver `docs/SPEC_OSS_V01.md` §6.
+
+**Decisión (A):** Publicar Dedalo como framework completo (proceso 7 etapas +
+`cetro` + templates/skills), licencia **Apache-2.0**, Windows-first ([ARCH-01]),
+sin código/keys de Memphigram. v0.1 = LICENSE + docs truth + happy path máquina
+limpia + sanitize paths. Fuera de v0.1: `providers refresh`, `fw mcp`, npm/.exe.
+
+**Implicaciones:**
+- Proyecto Memphigram nature **PRODUCT** (dogfooding Dedalo ≠ backlog SaaS).
+- Tickets OSS solo en proyecto Dedalo.
+- MDT no requerido: cierre humano implícito al avanzar TKT-141 con A+Apache.
 
 ---
 

@@ -3,3 +3,5 @@ node_modules/
 docs/.framework/
 fw/docs/.framework/
 .framework/
+# Rutas de máquina local — usar .mcp.example.json como plantilla
+.mcp.json

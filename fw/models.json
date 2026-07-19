@@ -1,5 +1,5 @@
 {
-  "_comment": "Registro de proveedores y tiers. Editarlo es un cambio de framework: requiere entrada en DECISIONS_LOG (docs/SPEC_MODEL_ROUTING.md). Actualizar tamaños con `fw providers refresh`.",
+  "_comment": "Registro de proveedores y tiers. Editarlo es un cambio de framework: requiere entrada en DECISIONS_LOG (docs/SPEC_MODEL_ROUTING.md). Actualizar tamaños ollama con `cetro providers refresh --apply` (dry-run sin --apply; NUNCA inventa precios).",
   "_updated": "2026-07-07",
   "tiers": {
     "T0": "local-privado — datos sensibles, no sale de la máquina",

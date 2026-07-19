@@ -4,22 +4,20 @@
 
 ## Fase A — Deudas urgentes (antes de migrar nada)
 
-1. **Regenerar los AGENTS.md desviados** con `sync-agents.ps1`:
-   - `Aiva/Aiva` (contradice la arquitectura v2 actual — riesgo activo)
-   - `Sistemas/Engram` (le faltan las decisiones críticas 3–8)
-   - `Nexo/Nexopos` (corrupción "Codex API")
-2. **Localizar y versionar el fuente de `engram.exe`** (hoy solo binario en
-   `C:/Users/justi/bin/`). Es la pieza núcleo de memoria del framework.
-3. Eliminar o documentar `Sistemas/MCP/Liin/` (vacía).
-4. **Sacar las DBs de OneDrive** (`SPEC_DATA_LAYER.md` §1): script que mueve
-   `.engram/` y cualquier `.framework/fw.db` existente a `%LOCALAPPDATA%\fw\`,
-   reescribe los `.mcp.json`/`config.json` afectados, y corre
-   `PRAGMA integrity_check` antes de dar por buena la migración. **Nota de
-   implementación pendiente:** `fw.mjs` hoy escribe en `<root>/.framework/fw.db`
-   (dentro de OneDrive) — falta el `FW_DATA_DIR` real en el código, hoy solo
-   especificado. Hacerlo antes del piloto (Fase B), no después.
-5. Perfiles de entorno y `prod-unlock` (`SPEC_SECURITY.md`) — sin esto, el piloto
-   en Engram correría con el `.mcp.json` de siempre, que no distingue dev de prod.
+> Actualizado 2026-07-19 (OSS-03): varios ítems de código ya están cerrados.
+> Lo que sigue abierto es deuda de *otros repos del workspace*, no del CLI Dedalo.
+
+1. **Regenerar los AGENTS.md desviados** con `sync-agents.ps1` (fuera de este repo):
+   - `Aiva/Aiva`, `Sistemas/Engram`, `Nexo/Nexopos` — sigue siendo trabajo en esos árboles.
+2. ~~**Localizar fuente de `engram.exe`**~~ → **CERRADO** (era software de terceros;
+   ver `HYBRIS.md` / HANDOFF 2026-07-08). No bloquea Dedalo OSS.
+3. Eliminar o documentar `Sistemas/MCP/Liin/` (vacía) — fuera de este repo.
+4. ~~**Sacar las DBs de OneDrive / `FW_DATA_DIR`**~~ → **CERRADO en código**:
+   `fw/lib/db.mjs` resuelve `FW_DATA_DIR` → `config.data_dir` →
+   `%LOCALAPPDATA%\fw\<slug>`; `cetro migrate` mueve legacy `.framework/`.
+   Verificado con tests + piloto. (Migrar DBs ajenas en otros proyectos = ops, no gap de fw.)
+5. ~~**`prod-unlock` / perfiles**~~ → **CERRADO en código** (`fw/lib/prod.mjs`,
+   `SPEC_SECURITY.md`). Usar en proyectos con riesgo real de prod.
 
 ## Fase B — Validación cruzada (Engram, acotada a 1-2 días, NO el piloto extendido)
 
@@ -115,6 +113,12 @@ acumula sola, al ritmo del trabajo normal.
 - Criterio de éxito, sin fecha: al menos 1 intervención (lección o sugerencia
   de tier-report) que Justin confirme como útil en retrospectiva.
 
+## Fase OSS — Publicable opensource (activa 2026-07-19)
+
+Paralela a B2/C: no reescribe el CLI. Objetivo = happy path en máquina limpia +
+LICENSE + docs verdaderos. Detalle: `docs/SPEC_OSS_V01.md`, épicas
+`docs/specs/OSS-0*.md`, contraste `docs/CONTRAST_MATRIX.md`.
+
 ## Fase C — Rollout
 
 Orden por valor: Aiva (ya es spec-driven) → NexoContable → Nexopos → Propiedad Moderna
@@ -128,9 +132,10 @@ DO-NOT-REVERT existentes se conservan intactas).
 - Daemon de regulación automática reutilizando `FreeEnergyCoordinator`,
   `HiveCriticalityEngine` y `AgentQualityTracker` de HiveMind (ya testeados: 321 tests)
   leyendo `fw.db` (tabla tasks).
+- `cetro providers refresh` + `cetro mcp` (SPEC-ONLY hoy; `docs/specs/OSS-05-*.md`).
 
 ## Registro de decisiones del framework
 
 El framework se gobierna a sí mismo: sus propios cambios de umbrales/plantillas van a
-`docs/DECISIONS_LOG.md` de este repo (crear al primer cambio), con la regla SPRT
+`docs/DECISIONS_LOG.md` de este repo, con la regla SPRT
 simplificada: ≥10 casos de telemetría antes de cambiar un parámetro.

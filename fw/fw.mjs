@@ -17,11 +17,13 @@ import { icaro } from './lib/icaro.mjs';
 import { prodUnlock, prodStatus, prodLock } from './lib/prod.mjs';
 import { sleep } from './lib/sleep.mjs';
 import { tierReport } from './lib/tier-report.mjs';
+import { providersRefresh } from './lib/providers.mjs';
+import { runMcpServer, mcpHelp, mcpListJson } from './lib/mcp-server.mjs';
 
 // Flags booleanos: NUNCA consumen el token siguiente como valor.
 // Sin esta lista, `icaro --json "pregunta"` se tragaba la pregunta
 // (CLI orden-dependiente = footgun para agentes; contrato §5).
-const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost', 'dry-run']);
+const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost', 'dry-run', 'apply', 'help']);
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -78,6 +80,8 @@ uso:
   fw prod-lock                                   cierra la ventana antes del TTL
   fw sleep [--dry-run]                           ciclo nocturno: embed, dedup, decay, export
   fw tier-report                                 sugerencias de tier con evidencia
+  fw providers refresh [--apply]                 tamaños gemma4 desde Ollama (no toca precios)
+  fw mcp [--help]                                servidor MCP stdio (tools fw_*)
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -222,6 +226,33 @@ async function main() {
       }
       case 'tier-report': {
         emit(tierReport(db, params), flags);
+        break;
+      }
+      case 'providers': {
+        const sub = pos[0];
+        if (sub !== 'refresh') {
+          emit({
+            exitCode: 1,
+            human: 'uso: fw providers refresh [--apply] [--json]',
+            json: { error: 'subcommand requerido: refresh', code: 'usage_error' },
+          }, flags);
+          break;
+        }
+        emit(await providersRefresh(params, { apply: Boolean(flags.apply) }), flags);
+        break;
+      }
+      case 'mcp': {
+        if (flags.help || pos[0] === 'help') {
+          emit(mcpHelp(), flags);
+          break;
+        }
+        if (flags.json) {
+          // Lista tools y sale — no bloquea stdin (útil para agentes/CI)
+          emit(mcpListJson(root), flags);
+          break;
+        }
+        const result = await runMcpServer({ root, params });
+        process.exitCode = result.exitCode;
         break;
       }
       default: {

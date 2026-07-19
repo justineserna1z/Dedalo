@@ -1,28 +1,29 @@
 {
+  "_comment": "Plantilla. init-project.ps1 reemplaza __PROJECT_PATH__. Reemplaza a mano los __*_BIN__ con rutas de TU máquina (o borra servidores que no uses). No commitear paths de un solo usuario.",
   "mcpServers": {
     "supabase": {
       "type": "http",
       "url": "https://mcp.supabase.com/mcp"
     },
     "mcp-search": {
-      "command": "C:/Users/justi/.bun/bin/bun.exe",
+      "command": "__BUN_BIN__",
       "args": [
-        "C:/Users/justi/.claude/plugins/cache/thedotmack/claude-mem/12.1.6/scripts/mcp-server.cjs"
+        "__CLAUDE_MEM_MCP_SERVER__"
       ]
     },
     "engram": {
-      "command": "C:/Users/justi/bin/engram.exe",
+      "command": "__ENGRAM_BIN__",
       "args": ["mcp", "--tools=agent"],
       "env": {
         "ENGRAM_DATA_DIR": "__PROJECT_PATH__/.engram"
       }
     },
     "codebase-memory-mcp": {
-      "command": "C:/Users/justi/AppData/Local/Programs/codebase-memory-mcp/codebase-memory-mcp.exe",
+      "command": "__CODEBASE_MEMORY_MCP_BIN__",
       "args": []
     },
     "mcp-memgraph": {
-      "command": "C:/Users/justi/.local/bin/mcp-memgraph.exe",
+      "command": "__MCP_MEMGRAPH_BIN__",
       "args": [],
       "env": {
         "MCP_TRANSPORT": "stdio",
