@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node fw/fw.mjs handoff --auto --quiet || exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

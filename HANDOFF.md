@@ -13,6 +13,11 @@
 > no-reabrir, orden, scorecard, tickets sugeridos).
 > **Estado interno del repo** (no la landing): `docs/STATUS.md`. El `README.md`
 > es superficie de adopción pública.
+>
+> **Continuidad de sesión en caliente:** si esta sesión se corta a mitad de
+> tarea, correr `cetro handoff --next "..." [--plan "..."] [--nota "..."]
+> [--ticket "..."]` antes de cerrar. El próximo agente (en cualquier editor)
+> lee `HANDOFF_SESSION.md` en la raíz — ver `docs/SPEC_HANDOFF.md`.
 
 ## Qué es esto
 

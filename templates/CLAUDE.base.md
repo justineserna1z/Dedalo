@@ -26,6 +26,11 @@ commit/push → verificar → documentar** (skill `flow`).
   (`cetro` es el comando global de Dédalo — `scripts/install.ps1` lo deja en
   `%USERPROFILE%\bin` por defecto, en el PATH de usuario; funciona desde
   cualquier carpeta, no depende de rutas relativas al clon.)
+- **Antes de arrancar, revisar si existe `HANDOFF_SESSION.md`** en la raíz del
+  proyecto — es el snapshot de la última sesión interrumpida (plan, próximo
+  paso, ticket activo, estado de git). Si existe, leerlo primero en vez de
+  preguntar "¿en qué estábamos?". Al terminar de absorberlo (o cerrar la
+  tarea), correr `cetro handoff --clear`.
 - Sin spec aprobado en `docs/specs/` no se implementa (tareas no triviales).
 - Las decisiones CERRADAS de `docs/DECISIONS_LOG.md` son vinculantes: ante conflicto,
   reportar y detenerse.
