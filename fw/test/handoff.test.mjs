@@ -2,9 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
 import { gitStatusSummary, handoffWrite, handoffShow, handoffClear } from '../lib/handoff.mjs';
+
+const FW_MJS = join(dirname(fileURLToPath(import.meta.url)), '..', 'fw.mjs');
 
 function initGitRepo(root) {
   execFileSync('git', ['init', '-q'], { cwd: root });
@@ -176,6 +179,39 @@ test('handoffWrite --auto: session.json corrupto devuelve exitCode 3 y no lo sob
     assert.equal(result.exitCode, 3);
     assert.equal(result.json.code, 'data_error');
     assert.equal(readFileSync(sessionFile, 'utf8'), garbage);
+  } finally {
+    cleanupRoot(root);
+  }
+});
+
+test('CLI end-to-end via dispatcher: fw.mjs handoff --show/--next/--show a traves de node', () => {
+  const root = makeTmpRoot();
+  try {
+    initGitRepo(root);
+    const showEmpty = execFileSync(
+      'node',
+      [FW_MJS, 'handoff', '--root', root, '--show', '--json'],
+      { encoding: 'utf8' }
+    );
+    const showEmptyJson = JSON.parse(showEmpty);
+    assert.equal(showEmptyJson.exists, false);
+
+    const writeOut = execFileSync(
+      'node',
+      [FW_MJS, 'handoff', '--root', root, '--next', 'prueba e2e', '--json'],
+      { encoding: 'utf8' }
+    );
+    const writeJson = JSON.parse(writeOut);
+    assert.equal(writeJson.session.next, 'prueba e2e');
+
+    const showAfter = execFileSync(
+      'node',
+      [FW_MJS, 'handoff', '--root', root, '--show', '--json'],
+      { encoding: 'utf8' }
+    );
+    const showAfterJson = JSON.parse(showAfter);
+    assert.equal(showAfterJson.exists, true);
+    assert.equal(showAfterJson.session.next, 'prueba e2e');
   } finally {
     cleanupRoot(root);
   }

@@ -75,8 +75,8 @@ handoff viejo describiendo un estado que ya no es cierto.
 | `.framework/session.json` | Fuente de verdad, parseable | Gitignorado (`.framework/` ya está en `.gitignore`) |
 | `HANDOFF_SESSION.md` (raíz) | Vidriera legible, generada del JSON, banner "GENERADO por `cetro handoff`, no editar a mano" | **Nuevo**: agregar a `.gitignore` — es estado efímero de sesión, no conocimiento destilado; si algo ahí resulta valioso se promueve a mano a `DECISIONS_LOG.md`/lecciones |
 
-Campos de `session.json`: `timestamp`, `editor_origen` (best-effort, env var o
-`--editor`, default `"desconocido"`), `branch`, `archivos` (conteo +
+Campos de `session.json`: `timestamp`, `editor_origen` (best-effort, `--editor`,
+default `"desconocido"`), `branch`, `archivos` (conteo +
 lista acotada), `plan`, `next`, `nota`, `ticket`.
 
 ### Flujo completo
@@ -110,6 +110,9 @@ romper la sesión.
 | `--show` sin snapshot previo | exit 0, `{"exists": false}` |
 | `--auto` sin snapshot previo | crea snapshot mínimo, no falla |
 | `--clear` sin snapshot previo | exit 0, no-op silencioso |
+| `session.json` corrupto | exit 3, `data_error`, no se sobrescribe |
+
+`--auto` nunca sobrescribe un `session.json` corrupto encontrado al arrancar — devuelve el error de datos en vez de regenerarlo en silencio, para no perder evidencia de qué lo corrompió.
 
 ### Testing
 
