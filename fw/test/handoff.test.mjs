@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
 import { gitStatusSummary, handoffWrite, handoffShow, handoffClear } from '../lib/handoff.mjs';
@@ -146,6 +146,36 @@ test('handoffWrite --auto: sin snapshot previo crea uno minimo, no falla', () =>
     const result = handoffWrite(root, { auto: true });
     assert.equal(result.exitCode, 2);
     assert.equal(result.json.session.next, '(sin definir aún)');
+  } finally {
+    cleanupRoot(root);
+  }
+});
+
+test('handoffShow: session.json corrupto devuelve exitCode 3 (error de datos)', () => {
+  const root = makeTmpRoot();
+  try {
+    const sessionFile = join(root, '.framework', 'session.json');
+    mkdirSync(join(root, '.framework'), { recursive: true });
+    writeFileSync(sessionFile, '{ esto no es json valido ]]]');
+    const result = handoffShow(root);
+    assert.equal(result.exitCode, 3);
+    assert.equal(result.json.code, 'data_error');
+  } finally {
+    cleanupRoot(root);
+  }
+});
+
+test('handoffWrite --auto: session.json corrupto devuelve exitCode 3 y no lo sobrescribe', () => {
+  const root = makeTmpRoot();
+  try {
+    const sessionFile = join(root, '.framework', 'session.json');
+    mkdirSync(join(root, '.framework'), { recursive: true });
+    const garbage = '{ esto no es json valido ]]]';
+    writeFileSync(sessionFile, garbage);
+    const result = handoffWrite(root, { auto: true });
+    assert.equal(result.exitCode, 3);
+    assert.equal(result.json.code, 'data_error');
+    assert.equal(readFileSync(sessionFile, 'utf8'), garbage);
   } finally {
     cleanupRoot(root);
   }

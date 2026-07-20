@@ -53,8 +53,10 @@ function readSession(root) {
   if (!existsSync(p)) return null;
   try {
     return JSON.parse(readFileSync(p, 'utf8'));
-  } catch {
-    return null;
+  } catch (err) {
+    const e = new Error(`session.json corrupto en ${p}: no se pudo parsear como JSON (${err.message})`);
+    e.code = 'DATA_ERROR';
+    throw e;
   }
 }
 
@@ -105,7 +107,19 @@ export function handoffWrite(root, flags = {}) {
     };
   }
 
-  const prev = readSession(root) ?? {};
+  let prev;
+  try {
+    prev = readSession(root) ?? {};
+  } catch (err) {
+    if (err.code === 'DATA_ERROR') {
+      return {
+        exitCode: 3,
+        human: `session.json corrupto en ${sessionPath(root)} — no se pudo parsear como JSON`,
+        json: { error: err.message, code: 'data_error' },
+      };
+    }
+    throw err;
+  }
   const git = gitStatusSummary(root);
 
   const session = {
@@ -129,7 +143,19 @@ export function handoffWrite(root, flags = {}) {
 }
 
 export function handoffShow(root) {
-  const session = readSession(root);
+  let session;
+  try {
+    session = readSession(root);
+  } catch (err) {
+    if (err.code === 'DATA_ERROR') {
+      return {
+        exitCode: 3,
+        human: `session.json corrupto en ${sessionPath(root)} — no se pudo parsear como JSON`,
+        json: { error: err.message, code: 'data_error' },
+      };
+    }
+    throw err;
+  }
   if (!session) {
     return { exitCode: 0, human: 'no hay handoff pendiente', json: { exists: false } };
   }
