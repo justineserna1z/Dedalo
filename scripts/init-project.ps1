@@ -78,15 +78,20 @@ Write-Host "  + .framework\dedalo-version.txt ($fwVer)"
 # %LOCALAPPDATA% de cada persona) -- NUNCA debe versionarse, o cada clon
 # heredaria la ruta local de quien lo commiteo por error. Gap real
 # encontrado 2026-07-08: no existia esta entrada en ningun proyecto.
+# HANDOFF_SESSION.md (docs/SPEC_HANDOFF.md) es estado efimero de sesion --
+# mismo motivo, nunca se versiona.
 $gitignorePath = Join-Path $ProjectPath ".gitignore"
-$ignoreLine = ".framework/"
+$ignoreLines = @(".framework/", "HANDOFF_SESSION.md")
 $existing = if (Test-Path $gitignorePath) { Get-Content $gitignorePath -Raw -Encoding UTF8 } else { "" }
-if ($existing -notmatch [regex]::Escape($ignoreLine)) {
-    $sep = if ($existing -and -not $existing.EndsWith("`n")) { "`n" } else { "" }
-    Write-Utf8NoBom $gitignorePath ($existing + $sep + "$ignoreLine`n")
-    Write-Host "  + .gitignore (.framework/ agregado)"
-} else {
-    Write-Host "  = .gitignore ya ignora .framework/"
+foreach ($ignoreLine in $ignoreLines) {
+    if ($existing -notmatch [regex]::Escape($ignoreLine)) {
+        $sep = if ($existing -and -not $existing.EndsWith("`n")) { "`n" } else { "" }
+        $existing = $existing + $sep + "$ignoreLine`n"
+        Write-Host "  + .gitignore ($ignoreLine agregado)"
+    } else {
+        Write-Host "  = .gitignore ya ignora $ignoreLine"
+    }
 }
+Write-Utf8NoBom $gitignorePath $existing
 
 Write-Host "`nDedalo instalado en $name. Siguiente paso: .\sync-agents.ps1 -ProjectPath `"$ProjectPath`""
