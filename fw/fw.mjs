@@ -19,11 +19,12 @@ import { sleep } from './lib/sleep.mjs';
 import { tierReport } from './lib/tier-report.mjs';
 import { providersRefresh } from './lib/providers.mjs';
 import { runMcpServer, mcpHelp, mcpListJson } from './lib/mcp-server.mjs';
+import { handoffWrite, handoffShow, handoffClear } from './lib/handoff.mjs';
 
 // Flags booleanos: NUNCA consumen el token siguiente como valor.
 // Sin esta lista, `icaro --json "pregunta"` se tragaba la pregunta
 // (CLI orden-dependiente = footgun para agentes; contrato §5).
-const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost', 'dry-run', 'apply', 'help']);
+const BOOLEAN_FLAGS = new Set(['json', 'quiet', 'verify', 'open', 'force', 'no-lessons', 'no-boost', 'dry-run', 'apply', 'help', 'auto', 'show', 'clear']);
 
 function parseArgs(argv) {
   const flags = {}; const pos = [];
@@ -82,6 +83,10 @@ uso:
   fw tier-report                                 sugerencias de tier con evidencia
   fw providers refresh [--apply]                 tamaños gemma4 desde Ollama (no toca precios)
   fw mcp [--help]                                servidor MCP stdio (tools fw_*)
+  fw handoff --next "..." [--plan "..."] [--nota "..."] [--ticket "..."]
+                                   guarda snapshot de sesion en caliente (SPEC_HANDOFF.md)
+  fw handoff --show               muestra el ultimo snapshot guardado
+  fw handoff --clear              borra el snapshot guardado
 flags globales: --root <path>, --json, --quiet
 env: FW_OLLAMA_URL, FW_EMBED_MODEL (embeddinggemma), FW_EMBED_DIMS (256), FW_DATA_DIR`;
 }
@@ -253,6 +258,18 @@ async function main() {
         }
         const result = await runMcpServer({ root, params });
         process.exitCode = result.exitCode;
+        break;
+      }
+      case 'handoff': {
+        if (flags.show) {
+          emit(handoffShow(root), flags);
+          break;
+        }
+        if (flags.clear) {
+          emit(handoffClear(root), flags);
+          break;
+        }
+        emit(handoffWrite(root, flags), flags);
         break;
       }
       default: {
