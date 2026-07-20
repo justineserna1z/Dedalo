@@ -7,6 +7,31 @@
 
 ---
 
+### [PRODUCT-02] Mantener «Dédalo» + disclaimer frente a dedalo.dev
+
+**Fecha:** 2026-07-20 · **Estado:** CERRADA · **Área:** PRODUCT
+**Ticket:** TKT-151 (ADOPT-06)
+
+**Contexto:** Colisión de nombre con https://dedalo.dev/ — CMS OSS de patrimonio
+cultural (Render / renderpci/dedalo, AGPL, ~1998). Dominio `dedalo.dev` tomado.
+Productos distintos (patrimonio vs framework de agentes IA) pero mismo nombre
+mitológico → riesgo SEO/confusión OSS. Alternativas: (A) mantener Dédalo +
+disclaimer, (B) rebrand parcial anclado en Cetro, (C) dominio/nombre alternativo
+(`getcetro.dev`, `dedalo-fw.dev`, etc.).
+
+**Decisión (A):** Mantener el nombre **Dédalo** y la identidad mitológica
+(Ícaro, Cetro, laberinto). Claridad de producto primero: disclaimer en README
+(«Not affiliated with dedalo.dev (Cultural Heritage CMS)») y tagline distintivo
+(*AI agent work framework* / CLI `cetro`). Sin contacto legal agresivo.
+Dominio propio (si se compra) queda como seguimiento opcional, no bloqueante.
+
+**Implicaciones:**
+- README (y About/topics de GitHub cuando se editen) deben dejar el dominio claro.
+- No reescribir ARCHITECTURE/SPEC_BRAND ni renombrar el CLI por esta colisión.
+- Reabrir hacia B/C = entrada REVISADO autorizada solo por Justin.
+
+---
+
 ### [LEGAL-01] Licencia Apache-2.0 + boundary Memphigram en NOTICE/README
 
 **Fecha:** 2026-07-19 · **Estado:** CERRADA · **Área:** LEGAL

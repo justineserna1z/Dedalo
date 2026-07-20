@@ -7,3 +7,7 @@ This product includes software developed for the Dédalo project
 Dédalo is an independent open-source framework. It is not Memphigram,
 does not include Memphigram source code, and does not grant rights to
 Memphigram trademarks, APIs, or credentials.
+
+Dédalo is not affiliated with dedalo.dev (Cultural Heritage CMS /
+renderpci/dedalo). That project is a separate open-source CMS for
+cultural heritage; this project is an AI agent work framework.

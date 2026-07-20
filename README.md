@@ -1,11 +1,15 @@
 # Dédalo
 
-**Goberná el trabajo con agentes de IA** — specs, memoria institucional y cierre
-de tareas verificable — en tu máquina, sin SaaS obligatorio.
+**AI agent work framework** — proceso, memoria institucional y cierre verificable
+en tu máquina, sin SaaS obligatorio. CLI: `cetro`.
 
 Hoy los agentes improvisan entre editores y se pierde el aprendizaje. Dédalo te
-da un CLI (`cetro`) y un proceso corto para que lo que aprendés **quede** y lo
-crítico no se delegue a ciegas.
+da el marco y el CLI para que lo que aprendés **quede** y lo crítico no se
+delegue a ciegas.
+
+> **Not affiliated with [dedalo.dev](https://dedalo.dev/)** (Cultural Heritage CMS).
+> Este proyecto es un framework de trabajo con agentes de IA; aquel es un CMS OSS
+> de patrimonio cultural. Productos distintos, mismo nombre mitológico.
 
 ## En 60 segundos
 
