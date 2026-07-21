@@ -142,3 +142,30 @@ grep de confirmación.
 - Historial de handoffs (hoy se sobreescribe, no se versiona) — si en algún
   momento se necesita ver handoffs pasados, promoverlos a mano a
   `docs/codex-prompts/` o a una lección, no acumular archivos.
+- **`.cursor/rules/framework.mdc` para Dédalo mismo** — decisión explícita
+  2026-07-21: declinado por ahora. Sin ese archivo, un agente nuevo en Cursor
+  no descubre `HANDOFF_SESSION.md` solo; hay que pedírselo una vez por sesión
+  ("leé HANDOFF_SESSION.md primero"). Agregarlo es trivial (mismo contenido
+  que ya lleva `HANDOFF.md`) — se hace el día que esa fricción manual moleste
+  de verdad, no antes.
+
+## Verificado en producción (round-trip real, 2026-07-21)
+
+Prueba end-to-end con editores reales, no simulada: un agente en **Cursor**
+corrió `cetro handoff --editor cursor --next "..." --plan "..." --nota
+"..."` con un token canario en el contenido; una sesión de **Claude Code**,
+sin contexto previo de esa escritura, leyó `HANDOFF_SESSION.md` y repitió el
+canario correctamente. Confirma el caso de uso completo del spec: el estado
+de sesión cruza de un editor a otro solo con el archivo, sin que el agente
+que retoma necesite que se le explique nada más.
+
+Detalle no anticipado por el spec original: el agente de Cursor pasó
+`--editor cursor` por su cuenta, poblando `editor_origen` con un valor real
+en vez de `"desconocido"` — el flag ya documentado funcionó en su primer uso
+real sin que nadie lo forzara a propósito.
+
+**Próximos editores** (Codex, opencode, Antigravity): mismo patrón — Capa B
+(`cetro handoff`) ya funciona ahí sin cambios; lo único que se agregaría por
+editor es su propio archivo de descubrimiento (equivalente a
+`.cursor/rules/framework.mdc`) si la fricción de decírselo manualmente
+resulta molesta. No requiere tocar `fw/lib/handoff.mjs`.
