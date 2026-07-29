@@ -56,7 +56,7 @@ No es fallo del happy path.
 | Fecha | Entorno | Resultado | Notas |
 |---|---|---|---|
 | 2026-07-19 | Máquina del autor (no VM limpia) | **8/8** | Node v24.14; `install` ya presente; doctor 6/6 ok; lesson/search/task con `FW_DATA_DIR` temporal; init+sync en `%TEMP%` → AGENTS.md+CLAUDE.md | |
-| — | VM / otro usuario Windows | ☐ pendiente | Criterio ideal de release: repetir 8/8 aquí |
+| 2026-07-28 | Usuario Windows nuevo (`cetro-smoke`, sin PATH previo) — alternativa a VM (Home no soporta Hyper-V) | **8/8** | Node v24.14; install crea `cetro.cmd`+PATH; doctor `ok:false` solo por Ollama/embed (warn, degradación documentada); lesson-add/search/task-start/task-close ok; init-project+sync-agents en `C:\dedalo-smoke\consumer` → CLAUDE.md+AGENTS.md+GEMINI.md. Nota: `init-project.ps1` requiere que `-ProjectPath` ya exista (falla si no); no documentado en el checklist. | |
 
 ## Fallos conocidos / no-bloqueantes
 
