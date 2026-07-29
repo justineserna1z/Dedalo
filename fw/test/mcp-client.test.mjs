@@ -12,7 +12,7 @@ import {
 import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
 
 const FIXTURE_DIR = dirname(fileURLToPath(import.meta.url));
-const FAKE_SERVER = join(FIXTURE_DIR, 'fixtures', 'fake-mcp-server.mjs');
+const FAKE_SERVER = join(FIXTURE_DIR, '..', 'fixtures', 'fake-mcp-server.mjs');
 
 function writeStdioMcp(root, serverName = 'fake', extra = {}) {
   writeFileSync(join(root, '.mcp.json'), JSON.stringify({
