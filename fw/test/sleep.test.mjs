@@ -8,7 +8,7 @@ import { toBlob } from '../lib/embed.mjs';
 import {
   findDedupPairs, pickSurvivor, computeDecays, sleep,
 } from '../lib/sleep.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams } from '../test-utils/helpers.mjs';
 
 function makeVec(seed, noise = 0) {
   const v = new Float32Array(4);

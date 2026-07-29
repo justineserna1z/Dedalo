@@ -10,7 +10,7 @@ import {
   openDb,
 } from '../lib/db.mjs';
 import { migrate } from '../lib/migrate.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 test('computeProjectSlug: mismo root normalizado → mismo slug', () => {
   const a = computeProjectSlug('C:\\Users\\test\\fw');

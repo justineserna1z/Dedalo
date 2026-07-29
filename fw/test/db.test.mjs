@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadParams, openDb, readConfig, writeConfig } from '../lib/db.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 test('loadParams: camino feliz — defaults + override de proyecto', () => {
   const root = makeTmpRoot();

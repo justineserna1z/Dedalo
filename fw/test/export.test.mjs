@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openDb } from '../lib/db.mjs';
 import { exportDb, rebuildFromExport, getExportDir, LESSON_COLUMNS, TASK_COLUMNS } from '../lib/export.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams } from '../test-utils/helpers.mjs';
 
 function seedDb(db) {
   const ts = new Date().toISOString();

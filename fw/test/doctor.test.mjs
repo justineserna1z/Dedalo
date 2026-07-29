@@ -9,7 +9,7 @@ import {
   modelPresentInTags,
 } from '../lib/doctor.mjs';
 import { loadParams } from '../lib/db.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 const okCheck = (name) => ({ name, status: 'ok', detail: 'ok', fix: null });
 const warnCheck = (name, detail, fix) => ({ name, status: 'warn', detail, fix });

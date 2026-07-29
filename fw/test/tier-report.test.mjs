@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openDb } from '../lib/db.mjs';
 import { analyzeGroups, tierReport } from '../lib/tier-report.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams } from '../test-utils/helpers.mjs';
 
 const PARAMS = {
   evidence: {

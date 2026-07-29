@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { loadParams, openDb } from '../lib/db.mjs';
 import { lessonAdd, lessonsSearch, embedPending } from '../lib/lessons.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 function setup(root, { offline } = {}) {
   const params = loadParams(root);

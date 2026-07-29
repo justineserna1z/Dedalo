@@ -67,6 +67,7 @@ consulta que hoy da 0 resultados -> 1 resultado(s)
 package.json                              # raíz, sin dependencies
 .github/workflows/test.yml                # CI Windows, Node 22.5 y 24
 fw/fixtures/fake-mcp-server.mjs           # movido desde fw/test/fixtures/
+fw/test-utils/helpers.mjs                 # movido desde fw/test/ — Node tambien lo autodescubria
 fw/test/parseargs.test.mjs                # tests del seam CLI (H-4)
 ```
 
@@ -84,6 +85,8 @@ fw/lib/telemetry.mjs                      # F3.1 captura de tokens; F3.2 origen 
 fw/lib/tier-report.mjs                    # F3.2 separar n_auto de n_revisado
 fw/test/lessons.test.mjs                  # F1.2 arreglar los dos tests débiles (H-5)
 fw/test/mcp-client.test.mjs               # F0.1 nueva ruta del fixture
+fw/test/graph.test.mjs                    # F0.1 nueva ruta del fixture (referencia no prevista en v1 de este spec)
+fw/test/*.test.mjs                        # F0.1 import de helpers -> ../test-utils/
 .claude/settings.json                     # F3.1 hook task-start/task-close
 docs/SPEC_CLI_CONTRACT.md                 # F1.1 documentar --key=value y el nuevo usage_error
 docs/SPEC_HANDOFF.md                      # F1.1 exit 1 cuando --next no es string
@@ -112,8 +115,17 @@ en `fw/test/mcp-client.test.mjs`.
 
 | Comando | Antes | Después (contrato) |
 |---|---|---|
-| `node --test` (desde raíz) | 125 tests, 124 pass, **exit 124 (cuelgue)** | ≥123 tests, 0 fail, exit 0, < 60 s |
+| `node --test` (desde raíz) | 125 tests, 124 pass, **exit 124 (cuelgue)** | 123 tests, 0 fail, exit 0, < 60 s |
 | `npm test` | no existe | exit 0 en PowerShell **y** en `cmd.exe` |
+
+**Invariante permanente de F0.1:** `fw/test/` contiene **únicamente** archivos
+`*.test.mjs`. Todo lo demás (fixtures, helpers, utilidades) vive fuera. Node
+autodescubre como test cualquier archivo dentro de un directorio llamado `test`,
+así que cualquier no-test que se agregue ahí reintroduce H-3. Al ejecutar F0 se
+encontraron **dos** violaciones, no una: el fixture MCP (bloqueante, causaba el
+cuelgue) y `helpers.mjs` (inofensivo hoy — 0 llamadas a `test()` — pero inflaba
+el conteo a 124 y es una bomba de tiempo). Verificación:
+`ls fw/test/ | grep -v '\.test\.mjs$'` → vacío.
 
 **F0.2 · `package.json` en la raíz**
 

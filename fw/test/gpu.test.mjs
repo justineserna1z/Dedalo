@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chooseVariant, gpuDetect } from '../lib/gpu.mjs';
 import { loadParams } from '../lib/db.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 const variants = { e2b: 7.16, e4b: 9.61, '12b': 7.56, '26b': 17.99, '31b': 19.87 };
 

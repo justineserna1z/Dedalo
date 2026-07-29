@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 import { gitStatusSummary, handoffWrite, handoffShow, handoffClear } from '../lib/handoff.mjs';
 
 const FW_MJS = join(dirname(fileURLToPath(import.meta.url)), '..', 'fw.mjs');

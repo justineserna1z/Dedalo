@@ -11,7 +11,7 @@ import {
   isProdUnlocked,
   getProdLogPath,
 } from '../lib/prod.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 function makeParams() {
   return { prod: { default_ttl_minutes: 30 } };

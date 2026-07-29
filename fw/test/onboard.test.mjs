@@ -13,7 +13,7 @@ import {
 } from '../lib/onboard.mjs';
 import { writeConfig, openDb } from '../lib/db.mjs';
 import { getExportDir } from '../lib/export.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams } from '../test-utils/helpers.mjs';
 
 const okDoctor = {
   exitCode: 0,

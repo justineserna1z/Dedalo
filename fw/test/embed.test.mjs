@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { embed, toBlob, fromBlob, cosine } from '../lib/embed.mjs';
 import { loadParams } from '../lib/db.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 test('embed: camino feliz — Ollama real devuelve vector normalizado de params.embed.dims', async () => {
   const root = makeTmpRoot();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { loadParams, openDb, migrateTasksSchema } from '../lib/db.mjs';
 import { configCmd, taskStart, taskClose, reviewAdd, status, computeCostUsd } from '../lib/telemetry.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 test('taskClose + status: camino feliz — telemetría agregada correctamente', () => {
   const root = makeTmpRoot();

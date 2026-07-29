@@ -9,7 +9,7 @@ import {
   MCP_TOOLS,
   mcpHelp,
 } from '../lib/mcp-server.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams, makeTestDb } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams, makeTestDb } from '../test-utils/helpers.mjs';
 
 const FW = join(dirname(fileURLToPath(import.meta.url)), '..', 'fw.mjs');
 

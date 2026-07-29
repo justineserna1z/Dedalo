@@ -13,7 +13,7 @@ import {
   forceLayout,
 } from '../lib/graph.mjs';
 import { openDb } from '../lib/db.mjs';
-import { makeTmpRoot, cleanupRoot, makeTestParams } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot, makeTestParams } from '../test-utils/helpers.mjs';
 
 const FIXTURE_DIR = dirname(fileURLToPath(import.meta.url));
 const FAKE_SERVER = join(FIXTURE_DIR, '..', 'fixtures', 'fake-mcp-server.mjs');

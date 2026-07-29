@@ -10,7 +10,7 @@ import {
   buildChatPayload,
   formatAnswer,
 } from '../lib/icaro.mjs';
-import { makeTmpRoot, cleanupRoot } from './helpers.mjs';
+import { makeTmpRoot, cleanupRoot } from '../test-utils/helpers.mjs';
 
 function setup(root) {
   const params = loadParams(root);
