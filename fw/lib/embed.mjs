@@ -24,4 +24,15 @@ export async function embed(text, params) {
 
 export const toBlob = (f32) => Buffer.from(f32.buffer, f32.byteOffset, f32.byteLength);
 export const fromBlob = (buf) => new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
-export const cosine = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+/**
+ * Coseno de dos vectores ya normalizados.
+ * Devuelve `null` —nunca NaN— si las dimensiones no coinciden: NaN se propaga
+ * en silencio (`NaN > 0.15` es `false`) y vaciaría la memoria sin señal alguna.
+ * AUDIT-01 F1.3.
+ */
+export const cosine = (a, b) => {
+  if (!a || !b || a.length !== b.length) return null;
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  return s;
+};

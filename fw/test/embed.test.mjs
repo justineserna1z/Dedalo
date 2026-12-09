@@ -39,3 +39,18 @@ test('toBlob/fromBlob roundtrip + cosine de un vector consigo mismo es 1', () =>
   const back = fromBlob(blob);
   assert.ok(Math.abs(cosine(v, back) - 1) < 1e-6);
 });
+
+// AUDIT-01 F1.3 / H-6: dimensiones desalineadas devolvían NaN, y `NaN > min` es
+// `false`, así que la búsqueda descartaba TODA la memoria con exit 0.
+test('cosine: dimensiones distintas devuelve null, nunca NaN', () => {
+  const a = new Float32Array(256).fill(1 / 16);
+  const b = new Float32Array(128).fill(1 / Math.sqrt(128));
+  const r = cosine(a, b);
+  assert.equal(r, null);
+  assert.ok(!Number.isNaN(r), 'null es distinguible; NaN se propaga en silencio');
+});
+
+test('cosine: argumento ausente devuelve null', () => {
+  assert.equal(cosine(null, Float32Array.from([1])), null);
+  assert.equal(cosine(Float32Array.from([1]), undefined), null);
+});

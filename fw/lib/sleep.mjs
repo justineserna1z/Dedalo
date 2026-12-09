@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fromBlob, cosine } from './embed.mjs';
 import { embedPending } from './lessons.mjs';
 import { exportDb, getExportDir } from './export.mjs';
-import { now } from './db.mjs';
+import { now, rebuildLessonsFts } from './db.mjs';
 
 function sleepLog(dataDir, line) {
   const logPath = join(dataDir, 'sleep.log');
@@ -32,7 +32,9 @@ export function findDedupPairs(rows, threshold) {
       const b = rows[j];
       if (!a.embedding || !b.embedding) continue;
       const sim = cosine(fromBlob(a.embedding), fromBlob(b.embedding));
-      if (sim >= threshold) pairs.push({ a, b, sim });
+      // sim === null: dimensiones distintas (embeddings de modelos distintos
+      // conviviendo). No son comparables, así que no se pueden deduplicar.
+      if (sim !== null && sim >= threshold) pairs.push({ a, b, sim });
     }
   }
   return pairs;
@@ -108,6 +110,13 @@ export async function sleep(root, params, db, { dryRun = false } = {}) {
   }
   lines.push(`${dryRun ? '[dry-run] ' : ''}decay: ${changedDecays.length} lección(es) ajustada(s)`);
   json.steps.decay = { changed: changedDecays.length, details: changedDecays };
+
+  // 3b. Reconstruir el índice FTS tras las escrituras masivas de dedup/decay
+  // (AUDIT-01 F2.1): el dedup borra filas y de eso depende la búsqueda sin Ollama.
+  if (!dryRun) {
+    rebuildLessonsFts(db);
+    json.steps.fts = { rebuilt: true };
+  }
 
   // 4. export
   if (dryRun) {

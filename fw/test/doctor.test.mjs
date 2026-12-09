@@ -42,13 +42,14 @@ test('doctor: camino feliz con dependencias simuladas', async () => {
       checkGitFn: () => Promise.resolve(okCheck('git')),
       checkOllamaFn: () => Promise.resolve(okCheck('ollama')),
       checkEmbedFn: () => Promise.resolve(okCheck('embed_model')),
+      checkEmbedDimsFn: () => Promise.resolve(okCheck('embed_dims')),
       checkPwshFn: () => Promise.resolve(okCheck('powershell')),
       checkGpuFn: () => Promise.resolve(okCheck('gpu')),
     });
     assert.equal(result.exitCode, 0);
     assert.equal(result.json.ok, true);
-    assert.equal(result.human, '✓ preflight OK (6/6)');
-    assert.equal(result.json.checks.length, 6);
+    assert.equal(result.human, '✓ preflight OK (7/7)');
+    assert.equal(result.json.checks.length, 7);
   } finally {
     cleanupRoot(root);
   }
@@ -66,6 +67,7 @@ test('doctor: degradación con Ollama caído', async () => {
       checkGitFn: () => Promise.resolve(okCheck('git')),
       checkOllamaFn: () => checkOllamaReachable(params.embed.ollama_url, params.doctor.ollama_timeout_ms),
       checkEmbedFn: () => Promise.resolve(warnCheck('embed_model', 'sin Ollama', 'ollama serve')),
+      checkEmbedDimsFn: () => Promise.resolve(okCheck('embed_dims')),
       checkPwshFn: () => Promise.resolve(okCheck('powershell')),
       checkGpuFn: () => Promise.resolve(okCheck('gpu')),
     });

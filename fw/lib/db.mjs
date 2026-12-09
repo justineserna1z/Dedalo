@@ -126,6 +126,8 @@ export function openDb(params) {
       id INTEGER PRIMARY KEY, ts TEXT, f_score REAL, modo TEXT, accion TEXT, f_after REAL, util INTEGER);
   `);
   migrateTasksSchema(db);
+  migrateLessonsSchema(db);
+  ensureLessonsFts(db);
   return db;
 }
 
@@ -136,6 +138,58 @@ export function migrateTasksSchema(db) {
   if (!cols.has('tokens_out')) db.exec('ALTER TABLE tasks ADD COLUMN tokens_out INTEGER');
   if (!cols.has('costo_usd')) db.exec('ALTER TABLE tasks ADD COLUMN costo_usd REAL');
   if (!cols.has('costo_estimado')) db.exec('ALTER TABLE tasks ADD COLUMN costo_estimado INTEGER DEFAULT 0');
+}
+
+/**
+ * Migración idempotente (AUDIT-01 F1.3): procedencia del embedding.
+ * Sin estas columnas, cambiar FW_EMBED_MODEL o FW_EMBED_DIMS deja los vectores
+ * viejos incomparables con los nuevos y no hay forma de detectarlo — cosine()
+ * devolvía NaN, el filtro `score > min` lo descartaba, y la búsqueda respondía
+ * "(sin lecciones relevantes)" con exit 0.
+ */
+export function migrateLessonsSchema(db) {
+  const cols = new Set(db.prepare('PRAGMA table_info(lessons)').all().map((r) => r.name));
+  if (!cols.has('embed_model')) db.exec('ALTER TABLE lessons ADD COLUMN embed_model TEXT');
+  if (!cols.has('embed_dims')) db.exec('ALTER TABLE lessons ADD COLUMN embed_dims INTEGER');
+}
+
+// AUDIT-01 F2.1 — índice FTS5 para la búsqueda degradada (sin Ollama).
+// DDL de docs/SPEC_DATA_LAYER.md §3 + tokenizador `unicode61 remove_diacritics 2`,
+// que normaliza acentos en ambos lados: la consulta "tildes" matchea "tíldes".
+// Tabla de contenido externo (content=lessons): el índice no duplica el texto,
+// lo lee de `lessons` por rowid — por eso los triggers son obligatorios.
+const LESSONS_FTS_DDL = `
+  CREATE VIRTUAL TABLE IF NOT EXISTS lessons_fts USING fts5(
+    text, content=lessons, content_rowid=id,
+    tokenize='unicode61 remove_diacritics 2');
+  CREATE TRIGGER IF NOT EXISTS lessons_fts_ai AFTER INSERT ON lessons BEGIN
+    INSERT INTO lessons_fts(rowid, text) VALUES (new.id, new.text);
+  END;
+  CREATE TRIGGER IF NOT EXISTS lessons_fts_ad AFTER DELETE ON lessons BEGIN
+    INSERT INTO lessons_fts(lessons_fts, rowid, text) VALUES ('delete', old.id, old.text);
+  END;
+  CREATE TRIGGER IF NOT EXISTS lessons_fts_au AFTER UPDATE OF text ON lessons BEGIN
+    INSERT INTO lessons_fts(lessons_fts, rowid, text) VALUES ('delete', old.id, old.text);
+    INSERT INTO lessons_fts(rowid, text) VALUES (new.id, new.text);
+  END;
+`;
+
+/** Reconstruye el índice FTS desde `lessons`. Idempotente y barato con n pequeño. */
+export function rebuildLessonsFts(db) {
+  db.exec(`INSERT INTO lessons_fts(lessons_fts) VALUES('rebuild')`);
+}
+
+/**
+ * Crea `lessons_fts` + triggers si faltan. En la primera creación puebla el
+ * índice con las lecciones preexistentes (los triggers solo cubren escrituras
+ * futuras).
+ */
+export function ensureLessonsFts(db) {
+  const existed = db.prepare(
+    `SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='lessons_fts'`,
+  ).get() != null;
+  db.exec(LESSONS_FTS_DDL);
+  if (!existed) rebuildLessonsFts(db);
 }
 
 export const now = () => new Date().toISOString();

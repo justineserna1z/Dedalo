@@ -2,7 +2,7 @@
 // Spec: docs/SPEC_DATA_LAYER.md §1 y §5, docs/DECISIONS_LOG.md [DATA-02]
 import { mkdirSync, existsSync, readFileSync, writeFileSync, copyFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { openDb } from './db.mjs';
+import { openDb, rebuildLessonsFts } from './db.mjs';
 import { embedPending } from './lessons.mjs';
 
 export const LESSON_COLUMNS = ['id', 'ts', 'kind', 'text', 'source', 'floor', 'weight', 'last_used'];
@@ -102,6 +102,10 @@ export function rebuildFromExport(exportDir, params, { force = false } = {}) {
     db.exec('DELETE FROM lessons; DELETE FROM tasks;');
     if (lessons.length) insertLessons(db, lessons);
     if (tasks.length) insertTasks(db, tasks);
+    // Escritura masiva: los triggers ya sincronizaron fila por fila, pero un
+    // rebuild explícito garantiza que la búsqueda degradada siga funcionando
+    // aunque el fw.db de origen no tuviera el índice (AUDIT-01 F2.1).
+    rebuildLessonsFts(db);
   } finally {
     db.close();
   }

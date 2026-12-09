@@ -1,6 +1,8 @@
 // fw/lib/doctor.mjs — preflight con degradación explícita.
 // Spec: docs/SPEC_ONBOARDING.md §0, docs/SPEC_CLI_CONTRACT.md §4
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileP = promisify(execFile);
@@ -128,6 +130,64 @@ export async function checkEmbedModel(
   }
 }
 
+/**
+ * AUDIT-01 F1.3 — Procedencia de los embeddings almacenados vs `params.embed`.
+ *
+ * Un cambio de `FW_EMBED_MODEL` / `FW_EMBED_DIMS` deja los vectores viejos
+ * ilegibles: `lessons-search` los descarta y responde "(sin lecciones
+ * relevantes)". Este check hace visible esa pérdida antes de que se confunda
+ * con "no hay nada que recordar".
+ *
+ * Las dimensiones reales se leen del BLOB (`length(embedding)/4`), así que el
+ * chequeo también funciona para lecciones anteriores a la migración.
+ */
+export async function checkEmbedDims(params, { openDbFn, existsFn = existsSync } = {}) {
+  const dbPath = join(params.dataDir ?? '', 'fw.db');
+  if (!params.dataDir || !existsFn(dbPath)) {
+    return { name: 'embed_dims', status: 'ok', detail: 'sin fw.db todavía — nada que verificar', fix: null };
+  }
+
+  let groups;
+  let db;
+  try {
+    const open = openDbFn ?? (await import('./db.mjs')).openDb;
+    db = open(params);
+    groups = db.prepare(`
+      SELECT COALESCE(embed_model, '(desconocido)') AS model,
+             length(embedding) / 4 AS dims,
+             COUNT(*) AS n
+      FROM lessons WHERE embedding IS NOT NULL
+      GROUP BY model, dims
+    `).all();
+  } catch (err) {
+    return { name: 'embed_dims', status: 'warn', detail: `no se pudo leer fw.db: ${err.message}`, fix: 'fw doctor tras verificar FW_DATA_DIR' };
+  } finally {
+    db?.close();
+  }
+
+  const { model, dims } = params.embed;
+  if (groups.length === 0) {
+    return { name: 'embed_dims', status: 'ok', detail: 'sin embeddings almacenados', fix: null };
+  }
+
+  // Modelo '(desconocido)' = lección anterior a la migración: solo se puede
+  // comparar por dimensiones, y eso alcanza para saber si sigue siendo legible.
+  const bad = groups.filter((g) => g.dims !== dims || (g.model !== '(desconocido)' && g.model !== model));
+  if (bad.length === 0) {
+    const total = groups.reduce((s, g) => s + g.n, 0);
+    return { name: 'embed_dims', status: 'ok', detail: `${total} embedding(s) compatibles con ${model}/${dims}d`, fix: null };
+  }
+
+  const nBad = bad.reduce((s, g) => s + g.n, 0);
+  const detalle = bad.map((g) => `${g.n}×${g.model}/${g.dims}d`).join(', ');
+  return {
+    name: 'embed_dims',
+    status: 'warn',
+    detail: `${nBad} embedding(s) incompatibles con ${model}/${dims}d (${detalle}) — quedan fuera de toda búsqueda`,
+    fix: `restaurar embed.model=${bad[0].model}/embed.dims=${bad[0].dims}, o re-generar: UPDATE lessons SET embedding=NULL; fw embed-pending`,
+  };
+}
+
 export async function checkPowerShellPolicy({ execPwsh = defaultExecPwsh } = {}) {
   try {
     const { stdout } = await execPwsh([
@@ -199,6 +259,7 @@ function formatHuman(checks) {
     git: 'Git + repo inicializado',
     ollama: 'Ollama alcanzable',
     embed_model: 'Modelo de embeddings',
+    embed_dims: 'Embeddings almacenados compatibles',
     powershell: 'PowerShell scripts',
     gpu: 'GPU detectable',
   };
@@ -232,6 +293,7 @@ export async function doctor(root, params, deps = {}) {
       reachTimeoutMs: params.doctor.ollama_timeout_ms,
       pullTimeoutMs: params.doctor.pull_timeout_ms,
     }, deps.embed ?? {}),
+    checkEmbedDimsFn = () => checkEmbedDims(params, deps.embed_dims ?? {}),
     checkPwshFn = () => checkPowerShellPolicy(deps.powershell ?? {}),
     checkGpuFn = () => checkGpuDetectable(deps.gpu ?? {}),
   } = deps;
@@ -241,6 +303,7 @@ export async function doctor(root, params, deps = {}) {
     await checkGitFn(),
     await checkOllamaFn(),
     await checkEmbedFn(),
+    await checkEmbedDimsFn(),
     await checkPwshFn(),
     await checkGpuFn(),
   ];
